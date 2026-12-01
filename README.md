@@ -1,240 +1,203 @@
-# 📊 Proyecto - Automatización MySQL → Python → Dashboard
+# IA Project · Data Automation — Olist
+
+Automatización del análisis de datos de un marketplace brasileño (**Olist**) usando un
+pipeline reproducible de extremo a extremo: **MySQL → ETL en Python → CSV → Dashboard en Streamlit**.
+
+Un único comando extrae, valida y transforma los datos, genera varios CSV y un dashboard
+interactivo los consume. No hay pasos manuales: si cambian los datos, se vuelve a ejecutar y
+todo se actualiza.
+
+```
+MySQL (dataset Olist) ──► queries/*.sql ──► ETL Python (main.py) ──► output/*.csv ──► Dashboard Streamlit
+```
+
+---
 
 ## 📝 Descripción del proyecto
 
-Este proyecto automatiza la extracción y el análisis de datos de una base SQL con Python.
-Un único comando genera varios archivos CSV y un **dashboard interactivo hecho también en Python**
-(Streamlit) que lee esos CSV. No hay pasos manuales en ninguna herramienta externa: si cambian los
-datos, se vuelve a ejecutar y todo se actualiza.
+El dataset público de **Olist** contiene datos reales de un marketplace brasileño donde
+vendedores pequeños publican productos y los clientes los compran: **99.441 pedidos entre
+2016 y 2018**. A partir de esta base se construye un ETL que produce datasets analíticos ya
+procesados (CSV) y un dashboard interactivo que permite explorarlos.
 
-**Flujo:** MySQL → ETL en Python → CSV → Dashboard en Streamlit
+**Objetivos:**
 
-## 🎯 Objetivos concretos
+- Automatizar la extracción de datos desde MySQL.
+- Generar 3 o más datasets en formato CSV ya procesados.
+- Construir un dashboard interactivo que lea esos CSV.
+- Documentar y estructurar el proyecto para que cualquiera pueda ejecutarlo.
 
-- Automatizar la extracción de datos desde MySQL
-- Generar 3 o más datasets en formato CSV ya procesados
-- Construir un dashboard interactivo que lea esos CSV
-- Documentar y estructurar el proyecto para que cualquiera pueda ejecutarlo
+---
 
-## 🗄️ El dataset: Olist
-
-Usaremos el dataset público de **Olist**, con datos reales de un marketplace brasileño donde
-vendedores pequeños publican productos y los clientes los compran. Son **99.441 pedidos entre 2016 y 2018**.
-
-| Tabla (en MySQL) | Filas | Qué contiene | Una fila representa |
-| :--- | ---: | :--- | :--- |
-| `customers` | 99.441 | Ciudad y estado del cliente | Un cliente **por pedido** (`customer_id`). La persona real es `customer_unique_id` |
-| `orders` | 99.441 | Estado y fechas del pedido (compra, aprobación, envío, entrega real y estimada) | Un pedido |
-| `order_items` | 112.650 | Productos de cada pedido, con precio y flete | Un artículo dentro de un pedido |
-| `order_payments` | 103.886 | Cómo se pagó (tipo, cuotas, valor) | Un pago (un pedido puede tener varios) |
-| `order_reviews` | 99.224 | Puntuación y comentario del cliente | Una reseña |
-| `products` | 32.951 | Categoría y medidas del producto | Un producto |
-| `sellers` | 3.095 | Ciudad y estado del vendedor | Un vendedor |
-| `geolocation` | 1.000.163 | Coordenadas por código postal | Un punto geográfico (hay muchos por código postal) |
-| `categoria_traduccion` | 71 | Nombre de categoría en portugués e inglés | Una categoría |
-
-### Instalación
-
-1. Descarguen el dataset de Kaggle: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
-   (necesitan una cuenta gratuita de Kaggle). Descomprimen el `.zip` en una carpeta, por ejemplo `kaggle/`.
-2. Creen la base de datos en MySQL:
-
-   ```sql
-   CREATE DATABASE olist CHARACTER SET utf8mb4;
-   ```
-
-3. Carguen los CSV como tablas. Usen estos nombres para que todos los equipos trabajen igual:
-
-   | Archivo CSV | Tabla en MySQL |
-   | :--- | :--- |
-   | `olist_customers_dataset.csv` | `customers` |
-   | `olist_orders_dataset.csv` | `orders` |
-   | `olist_order_items_dataset.csv` | `order_items` |
-   | `olist_order_payments_dataset.csv` | `order_payments` |
-   | `olist_order_reviews_dataset.csv` | `order_reviews` |
-   | `olist_products_dataset.csv` | `products` |
-   | `olist_sellers_dataset.csv` | `sellers` |
-   | `olist_geolocation_dataset.csv` | `geolocation` |
-   | `product_category_name_translation.csv` | `categoria_traduccion` |
-
-   Pueden hacerlo con el asistente de importación de MySQL Workbench o con este script de Python
-   (instalen antes `pandas`, `sqlalchemy` y `mysql-connector-python`):
-
-   ```python
-   import pandas as pd
-   from sqlalchemy import create_engine
-
-   engine = create_engine("mysql+mysqlconnector://root:TU_PASSWORD@localhost/olist")
-   tablas = {
-       "olist_customers_dataset.csv": "customers",
-       "olist_orders_dataset.csv": "orders",
-       "olist_order_items_dataset.csv": "order_items",
-       "olist_order_payments_dataset.csv": "order_payments",
-       "olist_order_reviews_dataset.csv": "order_reviews",
-       "olist_products_dataset.csv": "products",
-       "olist_sellers_dataset.csv": "sellers",
-       "olist_geolocation_dataset.csv": "geolocation",
-       "product_category_name_translation.csv": "categoria_traduccion",
-   }
-   for archivo, tabla in tablas.items():
-       df = pd.read_csv(f"kaggle/{archivo}")
-       for c in df.columns:
-           if c.endswith(("_date", "_timestamp", "_at")):
-               df[c] = pd.to_datetime(df[c])  # las fechas llegan como texto
-       df.to_sql(tabla, engine, if_exists="replace", index=False, chunksize=10000)
-       print(tabla, len(df))
-   ```
-
-4. Compruébenlo: `SELECT COUNT(*) FROM orders;` debe dar 99.441.
-
-> [!NOTE]
-> Licencia del dataset: CC BY-NC-SA 4.0 (uso no comercial, con atribución a Olist).
-
-## 📊 Análisis objetivo
-
-- Comportamiento de clientes y patrones de compra
-- Distribución geográfica de ingresos (estados y ciudades de Brasil)
-- Tendencias temporales de pedidos, pagos y tiempos de entrega
-- Identificación de vendedores y categorías clave
-
-## 🧭 Antes de programar: definan el grano y los KPIs
-
-### ¿Qué es el grano?
-
-El **grano** (*granularity*) es **qué representa exactamente una fila de una tabla**. Es el nivel de detalle.
-
-Imaginen una compra en el supermercado con 3 productos pagada con 2 tarjetas. Según cómo se registre, hay tablas distintas:
-
-| Si cada fila es… | Filas para esa compra | Grano |
-| :--- | ---: | :--- |
-| Una compra | 1 | un pedido |
-| Un producto del ticket | 3 | un artículo |
-| Un pago | 2 | un pago |
-
-Las tres son correctas, pero **no se pueden mezclar sin cuidado**. Si unen artículos con pagos, esa compra pasa a ser 3 × 2 = 6 filas y cada pago se cuenta varias veces.
-
-Regla de oro: antes de escribir una consulta, completen la frase *"cada fila de mi resultado es un/una ______"*.
-
-### Lo que tienen que decidir
-
-El primer trabajo del equipo no es código. Es decidir tres cosas y escribirlas en el README:
-
-1. **El grano de cada dataset** (por ejemplo "un pedido", "un vendedor").
-2. **Los KPIs** que quieren mostrar (por ejemplo facturación total, número de pedidos, ticket medio, % de entregas con retraso).
-3. **Una consulta SQL por dataset** que respete ese grano.
-
-> [!WARNING]
-> **La trampa del grano.** Un pedido puede tener varios artículos, varios pagos y varias reseñas.
-> Si hacen `JOIN` de `orders` con `order_items`, `order_payments` y `order_reviews` sin agregar antes,
-> cada pedido se repite varias veces y la facturación se infla (en Olist, alrededor de un **26%**).
-> En un ETL automatizado ese error se repite en **cada ejecución** y nadie lo revisa.
-> Por eso el ETL tiene que **comprobar el grano solo** (ver checklist).
-
-## 🧰 Tecnologías
-
-- **Python**
-- **Base de datos**: MySQL
-- **Librerías principales**:
-  - `pandas` - Manipulación y análisis de datos
-  - `sqlalchemy` + `mysql-connector-python` - Conexión a MySQL
-  - `python-dotenv` - Variables de entorno
-  - `streamlit` - Dashboard interactivo
-  - `plotly` - Gráficos
-- **Control de versiones**: Git y GitHub
-
-## 👥 Equipos
-
-**Equipos de 3 o 4 personas.**
-
-## 📦 Condiciones de entrega
-
-- Repositorio en GitHub
-- Un **dashboard en Streamlit** con:
-  - **Mínimo 4 KPIs** arriba (los que definieron en el README)
-  - **Mínimo 4 gráficos** que cubran los 4 ejes del análisis (clientes, geografía, tiempo, vendedores/categorías)
-  - **Mínimo 2 filtros** interactivos (por ejemplo año y estado)
-- **Documentación completa**:
-  - README con instrucciones de instalación y uso
-  - Explicación del proceso de automatización
-
-## ⏳ Plazo de Entrega
-
-**1 semana**
-
-## 🏗️ Estructura del proyecto
+## 🗂️ Esquema de carpetas
 
 ```
-proyecto-olist-automation/
+IA-project-data-automation/
 │
-├── main.py                    ⭐ Ejecuta el ETL (genera los CSV)
+├── main.py                     ⭐ Punto de entrada: ejecuta el ETL (genera los CSV)
 │
-├── src/                       📦 Código fuente
-│   ├── __init__.py
-│   ├── olist_ETL.py           (extracción, validación y transformación)
-│   └── config.py              (configuración desde .env)
+├── src/                        📦 Código fuente
+│   ├── __init__.py             Marca el paquete `src`
+│   ├── olist_ETL.py            Extracción, validación de grano, transformación y export
+│   └── config.py               Configuración y lectura de variables desde .env
 │
-├── queries/                   📜 Consultas SQL
+├── queries/                    📜 Consultas SQL (una por dataset, respetan el grano)
 │   ├── clientes_actividad.sql
 │   ├── catalogo_productos.sql
 │   ├── vendedores.sql
 │   └── entregas_retrasos.sql
 │
-├── output/                    📂 CSV generados por el ETL
+├── output/                     📂 CSV generados por el ETL (no se versionan)
+│   └── .gitkeep
 │
-├── dashboard/                 📊 Visualización
-│   ├── app.py                 (dashboard Streamlit, lee output/*.csv)
-│   └── README.md              (guía del dashboard)
+├── dashboard/                  📊 Visualización
+│   ├── app.py                  Dashboard Streamlit (lee output/*.csv)
+│   └── README.md               Guía del dashboard
 │
-├── requirements.txt
-├── .env                       🔒 Credenciales (no se sube a Git)
-├── .env.example
+├── specs/                      📐 Especificaciones del proyecto
+│   ├── README.md               Índice de specs
+│   ├── 00-arquitectura.md      Flujo y contratos entre capas
+│   ├── 01-grano-kpis.md        Grano y KPIs por dataset
+│   ├── 02-etl.md               Especificación del pipeline ETL
+│   ├── 03-dashboard.md         Especificación del dashboard
+│   ├── 04-clientes_actividad.md
+│   ├── 05-catalogo_productos.md
+│   ├── 06-vendedores.md
+│   └── 07-entregas_retrasos.md
+│
+├── docs/                       📄 Documentación
+│   ├── INSTRUCCIONES.md        Enunciado original del proyecto
+│   └── ai-log.md               Seguimiento vivo de tareas y responsables
+│
+├── requirements.txt            Dependencias de Python
+├── .env                        🔒 Credenciales (NO se sube a Git)
+├── .env.example                Plantilla de variables de entorno
 ├── .gitignore
-└── README.md
+├── AGENTS.md                   Reglas y contexto para colaboradores y asistentes de IA
+└── README.md                   Este documento
 ```
 
-**Cómo se ejecuta:**
+---
+
+## 🧰 Tecnologías
+
+- **Python** — lenguaje del ETL y del dashboard.
+- **MySQL** — base de datos de origen (dataset Olist).
+- **pandas** — manipulación y análisis de datos.
+- **SQLAlchemy** + **mysql-connector-python** — conexión a MySQL.
+- **python-dotenv** — variables de entorno.
+- **Streamlit** — dashboard interactivo.
+- **Plotly** — gráficos.
+- **Git y GitHub** — control de versiones.
+
+---
+
+## 🚀 Instalación
+
+### 1. Requisitos previos
+
+- Python 3.10+ instalado.
+- MySQL instalado y en ejecución.
+- Cuenta gratuita de [Kaggle](https://www.kaggle.com).
+
+### 2. Descargar el dataset
+
+Descarga el [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
+y descomprime el `.zip` en una carpeta, por ejemplo `kaggle/`.
+
+### 3. Crear la base de datos y cargar las tablas
+
+```sql
+CREATE DATABASE olist CHARACTER SET utf8mb4;
+```
+
+Carga los CSV como tablas usando estos nombres para que todos trabajemos igual:
+
+| Archivo CSV | Tabla en MySQL |
+| :--- | :--- |
+| `olist_customers_dataset.csv` | `customers` |
+| `olist_orders_dataset.csv` | `orders` |
+| `olist_order_items_dataset.csv` | `order_items` |
+| `olist_order_payments_dataset.csv` | `order_payments` |
+| `olist_order_reviews_dataset.csv` | `order_reviews` |
+| `olist_products_dataset.csv` | `products` |
+| `olist_sellers_dataset.csv` | `sellers` |
+| `olist_geolocation_dataset.csv` | `geolocation` |
+| `product_category_name_translation.csv` | `categoria_traduccion` |
+
+Comprueba que se cargó todo: `SELECT COUNT(*) FROM orders;` debe devolver **99.441**.
+
+### 4. Entorno virtual y dependencias
 
 ```bash
-python main.py                      # genera los CSV en output/
-streamlit run dashboard/app.py      # abre el dashboard
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate
+
+pip install -r requirements.txt
 ```
 
-**🔒 IMPORTANTE:** `.env` contiene credenciales y NO se sube a Git (va en `.gitignore`).
+### 5. Variables de entorno
 
-## ✅ Checklist de desarrollo
+Copia `.env.example` a `.env` y rellena tus credenciales:
 
-### Configuración inicial
+```bash
+cp .env.example .env
+```
 
-- [ ] Instalar y configurar MySQL con la base Olist
-- [ ] Crear entorno virtual e instalar dependencias
-- [ ] Configurar variables de entorno para la conexión
+> 🔒 `.env` contiene credenciales y **no se sube a Git** (está en `.gitignore`).
 
-### Pipeline de datos
+---
 
-- [ ] Implementar la conexión a la base de datos
-- [ ] Documentar el grano y los KPIs en el README
-- [ ] Una consulta SQL por dataset en `queries/`
-- [ ] **Validar el grano en cada ejecución** (por ejemplo: sin duplicados en la clave del grano y facturación total igual a la de pagos)
-- [ ] Exportar los CSV a `output/`
-- [ ] Script principal `main.py` con manejo de errores y mensajes claros
+## ▶️ Uso
 
-### Dashboard
+```bash
+# 1) Genera los CSV en output/
+python main.py
 
-- [ ] Cargar los CSV con pandas (con `@st.cache_data`)
-- [ ] KPIs principales con `st.metric`
-- [ ] Los 4 gráficos con Plotly
-- [ ] Los filtros en la barra lateral
-- [ ] Documentar cómo ejecutarlo
+# 2) Abre el dashboard (lee output/*.csv)
+streamlit run dashboard/app.py
+```
 
-### 🌟 Extras (opcionales)
+---
 
-- [ ] Una tabla resumen que el usuario pueda ordenar y descargar
-- [ ] Un mapa de Brasil con la facturación por estado
-- [ ] Un botón para volver a ejecutar el ETL desde el dashboard
+## 📊 Grano y KPIs
 
-## 🧪 Criterios de evaluación
+> ⚠️ El **grano** es lo que representa exactamente una fila de cada dataset. Definirlo y
+> respetarlo es el trabajo más importante del proyecto: si se mezclan granos con JOINs sin
+> agregar antes, la facturación se infla (~26% en Olist). El ETL debe **validar el grano en
+> cada ejecución**.
 
-- Configurar y automatizar su entorno de trabajo
-- Gestionar equipos técnicos
-- Evaluar conjuntos de datos (el grano está definido, se respeta y se valida)
-- Desarrollar interfaces dinámicas
+Las definiciones definitivas viven en [`specs/01-grano-kpis.md`](specs/01-grano-kpis.md). Propuesta inicial a validar por el equipo:
+
+| Dataset (`output/`) | Grano (una fila = …) | KPIs principales (propuesta) |
+| :--- | :--- | :--- |
+| `clientes_actividad.csv` | Un cliente único (`customer_unique_id`) | Nº de clientes, pedidos por cliente, ticket medio, gasto total, recencia |
+| `catalogo_productos.csv` | Un producto (`product_id`) | Unidades vendidas, ingresos, precio medio, nº de pedidos |
+| `vendedores.csv` | Un vendedor (`seller_id`) | Ingresos, nº de pedidos, ticket medio, nº de productos, valoración media |
+| `entregas_retrasos.csv` | Un pedido (`order_id`) | Tiempo de entrega, días de retraso, % de entregas con retraso, % a tiempo |
+
+---
+
+## 📚 Documentación
+
+- [`specs/`](specs/) — especificaciones técnicas (arquitectura, grano/KPIs, ETL, dashboard y datasets).
+- [`docs/ai-log.md`](docs/ai-log.md) — seguimiento vivo de tareas completadas y **responsable** de cada una.
+- [`dashboard/README.md`](dashboard/README.md) — guía del dashboard.
+
+---
+
+## 📦 Condiciones de entrega
+
+- Repositorio en GitHub.
+- Dashboard en Streamlit con **mínimo 4 KPIs**, **mínimo 4 gráficos** (clientes, geografía,
+  tiempo, vendedores/categorías) y **mínimo 2 filtros** interactivos.
+- Documentación completa: README con instalación/uso y explicación del proceso de automatización.
+
+---
+
+## 📄 Licencia y atribución
+
+Dataset **Olist** — licencia **CC BY-NC-SA 4.0** (uso no comercial, con atribución a Olist).

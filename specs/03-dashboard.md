@@ -1,0 +1,54 @@
+# 03 · Especificación del dashboard
+
+El dashboard vive en `dashboard/app.py` (Streamlit + Plotly) y **solo lee** los CSV de `output/`
+generados por el ETL. No consulta MySQL ni escribe datos.
+
+## Carga de datos
+
+- Leer `output/*.csv` con `pandas`.
+- Envolver la carga en `@st.cache_data` para no re-leer en cada interacción.
+- Si falta un CSV, mostrar un mensaje claro indicando ejecutar `python main.py`.
+
+## KPIs (mínimo 4)
+
+Mostrar arriba con `st.metric`. Propuesta (validar en `01-grano-kpis.md`):
+
+1. Facturación total.
+2. Número de pedidos.
+3. Ticket medio.
+4. % de entregas con retraso.
+
+## Gráficos (mínimo 4, uno por eje del análisis)
+
+Usar **Plotly**. Cubrir los 4 ejes:
+
+| Eje | Gráfico propuesto |
+| :--- | :--- |
+| Clientes | Actividad/patrones de compra (p. ej. distribución de pedidos por cliente o ticket por cliente). |
+| Geografía | Ingresos por estado/ciudad de Brasil (barras o mapa). |
+| Tiempo | Evolución temporal de pedidos/pagos/tiempos de entrega. |
+| Vendedores/categorías | Top vendedores y/o categorías por ingresos o volumen. |
+
+## Filtros interactivos (mínimo 2)
+
+En la barra lateral (`st.sidebar`). Propuesta: **año** y **estado**. Los filtros deben afectar a
+KPIs y gráficos de forma coherente.
+
+## Extras (opcionales)
+
+- [ ] Tabla resumen ordenable y descargable.
+- [ ] Mapa de Brasil con facturación por estado.
+- [ ] Botón para re-ejecutar el ETL desde el dashboard.
+
+## Documentación
+
+- `dashboard/README.md` explica cómo abrir el dashboard (`streamlit run dashboard/app.py`) y qué
+  muestra.
+
+## Criterios de aceptación
+
+- [ ] ≥4 KPIs visibles arriba con `st.metric`.
+- [ ] ≥4 gráficos Plotly que cubren los 4 ejes.
+- [ ] ≥2 filtros interactivos (p. ej. año y estado).
+- [ ] Carga de CSV con `@st.cache_data`.
+- [ ] Mensaje claro si faltan los CSV.

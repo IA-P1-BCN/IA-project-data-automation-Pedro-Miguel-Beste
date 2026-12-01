@@ -1,0 +1,110 @@
+# 📓 ai-log · Seguimiento del proyecto
+
+Documento **oficial y vivo** de seguimiento de tareas del proyecto. Debe reflejar siempre el
+estado real: se actualiza **después de completar cada tarea con éxito**.
+
+**Última actualización:** 2026-12-01
+
+## Convenciones de este documento
+
+- Tarea pendiente: `- [ ] Descripción`.
+- Tarea completada: `- [x] Descripción — _@miembro_` (nombre del miembro del equipo que la completó).
+- Actualiza también la fecha de "Última actualización" y, si el diseño cambió, el spec afectado
+  en [`../specs/`](../specs/).
+- Reglas completas en [`../AGENTS.md`](../AGENTS.md), sección 7.
+
+## 👥 Equipo y responsables
+
+> Completar con los nombres/usuario de GitHub cuando se cree el repositorio.
+
+| Miembro | Rol | GitHub |
+| :--- | :--- | :--- |
+| Miguel Matesanz | Data / ETL / Dashboard | `@mmatesanzg23` |
+| Pedro | _(por definir)_ | `@PDguezPgr` |
+
+---
+
+## 🎯 Objetivos concretos
+
+- [ ] Automatizar la extracción de datos desde MySQL.
+- [ ] Generar 3 o más datasets en formato CSV ya procesados.
+- [ ] Construir un dashboard interactivo que lea esos CSV.
+- [ ] Documentar y estructurar el proyecto para que cualquiera pueda ejecutarlo.
+
+## 🔎 Análisis objetivo
+
+- [ ] Comportamiento de clientes y patrones de compra.
+- [ ] Distribución geográfica de ingresos (estados y ciudades de Brasil).
+- [ ] Tendencias temporales de pedidos, pagos y tiempos de entrega.
+- [ ] Identificación de vendedores y categorías clave.
+
+## 🧭 Lo que tienen que decidir
+
+- [ ] Definir el **grano** de cada dataset (ver [`specs/01-grano-kpis.md`](../specs/01-grano-kpis.md)).
+- [ ] Definir los **KPIs** a mostrar.
+- [ ] Escribir **una consulta SQL por dataset** que respete su grano (`queries/*.sql`).
+- [ ] Documentar el grano y los KPIs en el [`README.md`](../README.md).
+
+## 📦 Condiciones de entrega
+
+- [ ] Repositorio en GitHub.
+- [ ] Dashboard en Streamlit con **mínimo 4 KPIs** arriba (`st.metric`).
+- [ ] **Mínimo 4 gráficos** que cubran los 4 ejes: clientes, geografía, tiempo, vendedores/categorías.
+- [ ] **Mínimo 2 filtros** interactivos (p. ej. año y estado).
+- [ ] Documentación completa: README con instrucciones de instalación y uso.
+- [ ] Explicación del proceso de automatización (MySQL → ETL → CSV → dashboard).
+
+## 🧰 Tecnologías instaladas
+
+- [ ] Python 3.10+ instalado.
+- [ ] MySQL instalado y en ejecución.
+- [ ] Base de datos `olist` creada (`SELECT COUNT(*) FROM orders;` = 99.441).
+- [ ] Dataset Olist descargado de Kaggle y tablas cargadas.
+- [ ] pandas.
+- [ ] SQLAlchemy.
+- [ ] mysql-connector-python.
+- [ ] python-dotenv.
+- [ ] Streamlit.
+- [ ] Plotly.
+- [ ] Git y cuenta de GitHub.
+- [ ] Entorno virtual (`.venv`) creado e instalado (`pip install -r requirements.txt`).
+- [ ] Variables de entorno configuradas en `.env` (a partir de `.env.example`).
+
+---
+
+## 🛠️ Tareas de implementación
+
+> Para repartir con el compañero/a. Anota el responsable al completar.
+
+### Pipeline de datos
+
+- [ ] Implementar la conexión a la base de datos (`src/config.py` + `src/olist_ETL.py`).
+- [ ] Escribir las 4 consultas SQL en `queries/` respetando el grano.
+- [ ] Implementar las **validaciones de grano** en cada ejecución.
+- [ ] Exportar los CSV a `output/`.
+- [ ] `main.py` con manejo de errores y mensajes claros.
+
+### Dashboard
+
+- [ ] Cargar los CSV con pandas (`@st.cache_data`).
+- [ ] KPIs principales con `st.metric`.
+- [ ] Los 4 gráficos con Plotly.
+- [ ] Filtros interactivos en la barra lateral.
+- [ ] Documentar cómo ejecutarlo (`dashboard/README.md`).
+
+### 🌟 Extras (opcionales)
+
+- [ ] Tabla resumen ordenable y descargable.
+- [ ] Mapa de Brasil con la facturación por estado.
+- [ ] Botón para re-ejecutar el ETL desde el dashboard.
+
+---
+
+## 🗒️ Bitácora de progreso
+
+Registra aquí cada tarea completada, con fecha y miembro (además de marcarla arriba).
+
+| Fecha | Tarea completada | Miembro |
+| :--- | :--- | :--- |
+| 2026-12-01 | Creación de documentación base (`README.md`, `AGENTS.md`, `specs/`, `ai-log`) | _@mmatesanzg23_ |
+| 2026-12-01 | Vinculación del repositorio y definición del flujo de ramas/PRs | _@mmatesanzg23_ |

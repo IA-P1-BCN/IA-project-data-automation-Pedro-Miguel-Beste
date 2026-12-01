@@ -48,6 +48,7 @@ Dependencias runtime en [`requirements.txt`](requirements.txt) y de desarrollo e
 | `dashboard/app.py` | Lee `output/*.csv` (con `@st.cache_data`) y renderiza KPIs, gráficos y filtros. |
 | `specs/` | Especificaciones que describen el "qué" de cada pieza. |
 | `docs/ai-log.md` | Seguimiento vivo de tareas y responsables. |
+| `.github/workflows/ci.yml` | En cada PR a `dev` o `main`, ejecuta Ruff y comprueba la sintaxis Python; actualiza las casillas automatizables de la plantilla. |
 
 ---
 
@@ -62,10 +63,14 @@ python main.py
 
 # Abrir el dashboard
 streamlit run dashboard/app.py
+
+# Comprobaciones de calidad (también ejecutadas en CI)
+ruff check .
+python -m compileall -q main.py src dashboard
 ```
 
-> Si no existe un comando de lint/test definido, no lo inventes: pregunta al equipo y, si se
-> acuerda uno, añádelo aquí.
+> `pytest` está disponible en `requirements-dev.txt`; se incorporará al CI cuando haya pruebas
+> automatizadas en el repositorio.
 
 ---
 

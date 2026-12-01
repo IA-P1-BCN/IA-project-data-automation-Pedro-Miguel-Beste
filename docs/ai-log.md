@@ -93,7 +93,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 ## 🧰 Tecnologías instaladas
 
-- [ ] Python 3.10+ instalado.
+- [ ] Python 3.12 instalado (ver `.python-version`).
 - [ ] MySQL instalado y en ejecución.
 - [ ] Base de datos `olist` creada (`SELECT COUNT(*) FROM orders;` = 99.441).
 - [ ] Dataset Olist descargado de Kaggle y tablas cargadas.
@@ -105,6 +105,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 - [ ] Plotly.
 - [ ] Git y cuenta de GitHub.
 - [ ] Entorno virtual (`.venv`) creado e instalado (`pip install -r requirements.txt`).
+- [ ] Herramientas de desarrollo instaladas (`pip install -r requirements-dev.txt`).
 - [ ] Variables de entorno configuradas en `.env` (a partir de `.env.example`).
 
 ---
@@ -150,3 +151,4 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-01 | Plantilla de Pull Request en `.github/pull_request_template.md` | _@mmatesanzg23_ |
 | 2026-12-01 | Vista `Dailies` (Nueva / En curso / Completadas) y workflow diario a las 9:00 Europe/Madrid | _@mmatesanzg23_ |
 | 2026-12-01 | Norma obligatoria: solo el compañero que no abrió la PR puede aprobarla y mergearla | _@mmatesanzg23_ |
+| 2026-12-01 | Dependencias runtime/dev y estandarización del proyecto en Python 3.12 | _@mmatesanzg23_ |

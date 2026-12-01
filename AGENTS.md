@@ -25,13 +25,14 @@ Enunciado original: [`docs/INSTRUCCIONES.md`](docs/INSTRUCCIONES.md).
 
 ## 2. Stack
 
-- Python 3.10+
+- Python 3.12 (ver `.python-version`)
 - MySQL (base `olist`)
 - pandas, SQLAlchemy + mysql-connector-python, python-dotenv
 - Streamlit + Plotly
 - Git / GitHub
 
-Dependencias en [`requirements.txt`](requirements.txt).
+Dependencias runtime en [`requirements.txt`](requirements.txt) y de desarrollo en
+[`requirements-dev.txt`](requirements-dev.txt) (`pytest`, `ruff`).
 
 ---
 

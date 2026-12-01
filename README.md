@@ -69,7 +69,9 @@ IA-project-data-automation/
 │   ├── INSTRUCCIONES.md        Enunciado original del proyecto
 │   └── ai-log.md               Seguimiento vivo de tareas y responsables
 │
-├── requirements.txt            Dependencias de Python
+├── requirements.txt            Dependencias de Python (runtime)
+├── requirements-dev.txt        Dependencias de desarrollo (pytest, ruff)
+├── .python-version             Versión de Python del proyecto (3.12)
 ├── .env                        🔒 Credenciales (NO se sube a Git)
 ├── .env.example                Plantilla de variables de entorno
 ├── .gitignore
@@ -81,13 +83,14 @@ IA-project-data-automation/
 
 ## 🧰 Tecnologías
 
-- **Python** — lenguaje del ETL y del dashboard.
+- **Python 3.12** — lenguaje del ETL y del dashboard.
 - **MySQL** — base de datos de origen (dataset Olist).
 - **pandas** — manipulación y análisis de datos.
 - **SQLAlchemy** + **mysql-connector-python** — conexión a MySQL.
 - **python-dotenv** — variables de entorno.
 - **Streamlit** — dashboard interactivo.
 - **Plotly** — gráficos.
+- **pytest** + **ruff** — pruebas y lint (solo desarrollo).
 - **Git y GitHub** — control de versiones.
 
 ---
@@ -96,7 +99,7 @@ IA-project-data-automation/
 
 ### 1. Requisitos previos
 
-- Python 3.10+ instalado.
+- **Python 3.12** instalado (ver `.python-version`).
 - MySQL instalado y en ejecución.
 - Cuenta gratuita de [Kaggle](https://www.kaggle.com).
 
@@ -137,6 +140,9 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements.txt
+
+# Solo para desarrollo (tests y lint)
+pip install -r requirements-dev.txt
 ```
 
 ### 5. Variables de entorno

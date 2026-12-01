@@ -126,6 +126,9 @@ El grano y los KPIs son una **propuesta pendiente de validar** por el equipo.
 Repositorio: `IA-P1-BCN/IA-project-data-automation-Pedro-Miguel`.
 Equipo: **Miguel** (`@mmatesanzg23`) y **Pedro** (`@PDguezPgr`).
 
+Tablero de tareas: [Olist Data Automation (Pedro y Miguel)](https://github.com/orgs/IA-P1-BCN/projects/65).
+Cada tarea se trabaja desde su issue (bloques = issues padre, subtareas = sub-issues).
+
 ```
 main   ← solo merges desde dev (releases / hitos)
   └─ dev   ← integración; recibe las PRs aprobadas

@@ -37,9 +37,24 @@ enlazado a este repositorio. Está organizado en **bloques** (issue padre) con *
 | Docs | README de entrega, `ai-log`, prueba end-to-end, PR final |
 | Extras (P2) | Tabla descargable, mapa, botón re-ejecutar ETL |
 
-**Vistas:** `Backlog` (tabla por bloque), `Kanban` (por Status) y `Se puede empezar`
-(solo tareas listas: `status:"To do" -label:bloqueado`). Las tareas con dependencias llevan la
-etiqueta `bloqueado`; se quita al cerrar el bloqueo.
+**Vistas:** `Backlog` (tabla con `Labels`, `Bloque`, `Prioridad` y progreso de sub-issues),
+`Kanban` (por Status) y `Se puede empezar` (solo tareas listas:
+`status:"To do" -label:bloqueado`).
+
+**Etiquetas de dependencia:** cada tarea bloqueada lleva `depende:#N` por cada subtarea que la
+bloquea (p. ej. `depende:#11`); la etiqueta `bloqueado` marca que tiene dependencias pendientes y
+se quita al cerrarlas.
+
+**Prioridad de desarrollo:** `dev:1` = empezar ya (sin bloqueos), `dev:2` = tras cerrar nivel 1,
+`dev:3` = depende de nivel 2, `dev:4` = nivel 4 o superior (al final). Se calcula por la cadena
+de dependencias; permite ordenar el arranque dentro del `Backlog`.
+
+**Dailies:** vista `Dailies` (board) con columnas `Nueva`, `En curso` y `Completadas`, agrupada
+por el campo `Estado daily` y filtrada por la etiqueta `daily`. El workflow
+[`.github/workflows/daily.yml`](../.github/workflows/daily.yml) crea una issue con la plantilla
+de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. Requiere el secret
+`DAILY_TOKEN` (PAT con scopes `repo` y `project`). Las dailies se mueven manualmente a
+`Completadas`, que hace de historial.
 
 > **Reparto pendiente:** las tareas están creadas sin asignar; se reparten entre Miguel y Pedro
 > en el tablero.
@@ -131,3 +146,6 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-01 | Creación de documentación base (`README.md`, `AGENTS.md`, `specs/`, `ai-log`) | _@mmatesanzg23_ |
 | 2026-12-01 | Vinculación del repositorio y definición del flujo de ramas/PRs | _@mmatesanzg23_ |
 | 2026-12-01 | Creación del tablero GitHub Projects (#65) con bloques, sub-issues y vistas | _@mmatesanzg23_ |
+| 2026-12-01 | Etiquetas de bloqueo (`depende:#N`) y prioridad de desarrollo (`dev:1`–`dev:4`) visibles en la vista Backlog | _@mmatesanzg23_ |
+| 2026-12-01 | Plantilla de Pull Request en `.github/pull_request_template.md` | _@mmatesanzg23_ |
+| 2026-12-01 | Vista `Dailies` (Nueva / En curso / Completadas) y workflow diario a las 9:00 Europe/Madrid | _@mmatesanzg23_ |

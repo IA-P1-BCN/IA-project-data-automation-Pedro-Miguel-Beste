@@ -93,20 +93,20 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 ## 🧰 Tecnologías instaladas
 
-- [ ] Python 3.12 instalado (ver `.python-version`).
-- [ ] MySQL instalado y en ejecución.
-- [ ] Base de datos `olist` creada (`SELECT COUNT(*) FROM orders;` = 99.441).
-- [ ] Dataset Olist descargado de Kaggle y tablas cargadas.
-- [ ] pandas.
-- [ ] SQLAlchemy.
-- [ ] mysql-connector-python.
-- [ ] python-dotenv.
-- [ ] Streamlit.
-- [ ] Plotly.
-- [ ] Git y cuenta de GitHub.
-- [ ] Entorno virtual (`.venv`) creado e instalado (`pip install -r requirements.txt`).
+- [x] Python 3.12 instalado (ver `.python-version`).
+- [x] MySQL instalado y en ejecución.
+- [x] Base de datos `olist` creada (`SELECT COUNT(*) FROM orders;` = 99.441).
+- [x] Dataset Olist descargado de Kaggle y tablas cargadas.
+- [x] pandas.
+- [x] SQLAlchemy.
+- [x] mysql-connector-python.
+- [x] python-dotenv.
+- [x] Streamlit.
+- [x] Plotly.
+- [x] Git y cuenta de GitHub.
+- [x] Entorno virtual (`.venv`) creado e instalado (`pip install -r requirements.txt`).
 - [ ] Herramientas de desarrollo instaladas (`pip install -r requirements-dev.txt`).
-- [ ] Variables de entorno configuradas en `.env` (a partir de `.env.example`).
+- [x] Variables de entorno de conexión configuradas en `.env`.
 
 ---
 
@@ -153,3 +153,4 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-01 | Norma obligatoria: solo el compañero que no abrió la PR puede aprobarla y mergearla | _@mmatesanzg23_ |
 | 2026-12-01 | Dependencias runtime/dev y estandarización del proyecto en Python 3.12 | _@mmatesanzg23_ |
 | 2026-12-01 | CI en PRs: Ruff, compilación Python y marcado automático de las casillas aplicables | _@mmatesanzg23_ |
+| 2026-12-01 | Carga de Olist en MySQL: 9 tablas verificadas e `orders` con 99.441 pedidos (issue #2) | _@mmatesanzg23_ |

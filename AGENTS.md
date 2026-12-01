@@ -144,9 +144,11 @@ Reglas:
    `feat/<nombre-en-kebab-case>` (sin espacios ni acentos), p. ej. `feat/etl-validacion-grano`.
    - Antes de crearla: `git switch dev` y `git pull origin dev`.
    - Nombre alineado con la tarea de [`docs/ai-log.md`](docs/ai-log.md).
-4. Se abre una **PR siempre hacia `dev`**, revisada y **aprobada por el otro miembro**.
-   Con dos personas, GitHub no permite autoaprobar, así que la revisión del compañero es obligatoria.
-5. Tras la aprobación: merge a `dev` y **borrar la rama** `feat/<tarea>`.
+4. Se abre una **PR siempre hacia `dev`**. **La aprobación y el merge son obligatorios por parte
+   del otro miembro**: solo quien **no** abrió la PR puede aprobarla y mergearla. El autor nunca
+   aprueba ni mergea su propia PR, aunque tenga permisos de administrador.
+5. Tras la aprobación **del compañero**: el compañero hace el merge a `dev` y se **borra la rama**
+   `feat/<tarea>`. Sin esa aprobación, la PR no se mergea.
 6. Después del merge, actualizar [`docs/ai-log.md`](docs/ai-log.md) (ítem hecho + `— _@miembro_`).
 7. `dev` → `main` solo mediante PR en hitos; no hacer pushes directos a `main`.
 

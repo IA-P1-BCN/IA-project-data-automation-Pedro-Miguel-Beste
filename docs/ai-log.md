@@ -149,3 +149,4 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-01 | Etiquetas de bloqueo (`depende:#N`) y prioridad de desarrollo (`dev:1`–`dev:4`) visibles en la vista Backlog | _@mmatesanzg23_ |
 | 2026-12-01 | Plantilla de Pull Request en `.github/pull_request_template.md` | _@mmatesanzg23_ |
 | 2026-12-01 | Vista `Dailies` (Nueva / En curso / Completadas) y workflow diario a las 9:00 Europe/Madrid | _@mmatesanzg23_ |
+| 2026-12-01 | Norma obligatoria: solo el compañero que no abrió la PR puede aprobarla y mergearla | _@mmatesanzg23_ |

@@ -1,0 +1,73 @@
+name: Daily
+
+on:
+  schedule:
+    - cron: "0 7,8 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-issue
+  cancel-in-progress: false
+
+env:
+  PROJECT_OWNER: IA-P1-BCN
+  PROJECT_NUMBER: "65"
+  PROJECT_ID: PVT_kwDOE6KzAs4BuEeH
+  DAILY_FIELD_ID: PVTSSF_lADOE6KzAs4BuEeHzhsLH3I
+  NUEVA_OPTION_ID: 9e7bf2ac
+
+jobs:
+  create-daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Madrid time
+        id: time
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          HOUR=$(TZ=Europe/Madrid date +%H)
+          DOW=$(TZ=Europe/Madrid date +%u)
+          echo "Madrid hour=$HOUR dow=$DOW"
+          if [ "$HOUR" = "09" ] && [ "$DOW" -le 5 ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create daily issue
+        if: steps.time.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.DAILY_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          DATE_DISPLAY=$(TZ=Europe/Madrid date +%d/%m/%Y)
+          TITLE="Daily — $DATE_DISPLAY"
+          if gh issue list --repo "$GH_REPO" --state all --search "$TITLE in:title" --limit 10 --json title --jq '.[].title' | grep -Fxq "$TITLE"; then
+            echo "Ya existe: $TITLE"
+            exit 0
+          fi
+          BODY=$(cat <<EOF
+          Daily — $DATE_DISPLAY | 👤 [Tu Nombre]
+
+          ✅ Qué hice ayer (o en la última sesión):
+          [Tarea completada 1, ej. Finalicé el EDA inicial y subí la PR en feature/eda-pedro]
+          [Tarea completada 2, ej. Actualicé el registro de actividad]
+
+          🎯 Qué voy a hacer hoy:
+          [Tarea planificada 1, ej. Revisar los comentarios de la PR y hacer merge]
+          [Tarea planificada 2, ej. Empezar con la siguiente tarea asignada en el tablero]
+
+          🚧 Bloqueos o dudas:
+          [Ninguno / Ej. Necesito aprobación de la PR antes de continuar con el siguiente paso]
+          EOF
+          )
+          ISSUE_URL=$(gh issue create --repo "$GH_REPO" --title "$TITLE" --label daily --body "$BODY")
+          ITEM_ID=$(gh project item-add "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --url "$ISSUE_URL" --format json --jq '.id')
+          gh project item-edit --id "$ITEM_ID" --project-id "$PROJECT_ID" --field-id "$DAILY_FIELD_ID" --single-select-option-id "$NUEVA_OPTION_ID"

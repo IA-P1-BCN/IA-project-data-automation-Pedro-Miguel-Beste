@@ -176,14 +176,15 @@ streamlit run dashboard/app.py
 > agregar antes, la facturación se infla (~26% en Olist). El ETL debe **validar el grano en
 > cada ejecución**.
 
-Las definiciones definitivas viven en [`specs/01-grano-kpis.md`](specs/01-grano-kpis.md). Propuesta inicial a validar por el equipo:
+Las definiciones completas (reglas de validación y decisiones que protegen el grano) viven en
+[`specs/01-grano-kpis.md`](specs/01-grano-kpis.md). Resumen:
 
-| Dataset (`output/`) | Grano (una fila = …) | KPIs principales (propuesta) |
-| :--- | :--- | :--- |
-| `clientes_actividad.csv` | Un cliente único (`customer_unique_id`) | Nº de clientes, pedidos por cliente, ticket medio, gasto total, recencia |
-| `catalogo_productos.csv` | Un producto (`product_id`) | Unidades vendidas, ingresos, precio medio, nº de pedidos |
-| `vendedores.csv` | Un vendedor (`seller_id`) | Ingresos, nº de pedidos, ticket medio, nº de productos, valoración media |
-| `entregas_retrasos.csv` | Un pedido (`order_id`) | Tiempo de entrega, días de retraso, % de entregas con retraso, % a tiempo |
+| Dataset (`output/`) | Una fila = … | Clave del grano | KPIs principales |
+| :--- | :--- | :--- | :--- |
+| `clientes_actividad.csv` | Un cliente único | `customer_unique_id` | Nº de clientes, pedidos por cliente, ticket medio, gasto total, recencia |
+| `catalogo_productos.csv` | Un producto vendido | `product_id` | Unidades vendidas, ingresos, precio medio, nº de pedidos |
+| `vendedores.csv` | Un vendedor con ventas | `seller_id` | Ingresos, nº de pedidos, ticket medio, nº de productos, valoración media |
+| `entregas_retrasos.csv` | Un pedido | `order_id` | Tiempo de entrega, días de retraso, % de entregas con retraso, % a tiempo |
 
 ---
 

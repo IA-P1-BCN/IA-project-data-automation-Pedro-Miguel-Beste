@@ -30,7 +30,8 @@ reglas de validación, en [`02-etl.md`](02-etl.md).
 | Fechas | `YYYY-MM-DD` (ISO 8601, granularidad de día). |
 | Booleanos | `0` / `1`; nulo = campo vacío. |
 | Nulos | campo vacío. |
-| Orden | el ETL exporta **ordenado por la clave del grano** (determinista). El dashboard no debe depender de otro orden. |
+| Orden de filas | el ETL exporta **ordenado por la clave del grano** (determinista). El dashboard no debe depender de otro orden. |
+| Orden de columnas | el de la tabla de cada dataset en este documento. El ETL exporta en ese orden; el dashboard lee **por nombre**, no por posición. |
 
 ### Tipos (pandas)
 
@@ -44,6 +45,14 @@ Los CSV no llevan tipos; este es el acuerdo de cómo los interpreta el dashboard
 | `float64` | `float64` | Decimal (R$); puede ser nulo si la columna lo permite. |
 | `date` | `datetime64[ns]` | Leer con `pd.to_datetime(...)`. |
 | `boolean` | `boolean` (nullable) | `0`/`1`; nulo = vacío. |
+
+### Datasets vacíos (0 filas)
+
+- El ETL **siempre** escribe el CSV con la fila de cabecera, aunque el dataset tenga 0 filas, para
+  que el dashboard pueda cargarlo sin errores.
+- El dashboard, si un dataset tiene 0 filas (o un filtro deja 0 filas), muestra **«Sin datos»** en
+  KPIs y gráficos en lugar de fallar. Los KPIs con denominador 0 muestran «Sin datos» (ver
+  [`01-grano-kpis.md`](01-grano-kpis.md)).
 
 ## 1. `clientes_actividad.csv`
 
@@ -122,6 +131,8 @@ Los CSV no llevan tipos; este es el acuerdo de cómo los interpreta el dashboard
 - **Carga:** `pd.read_csv("output/<dataset>.csv")` dentro de `@st.cache_data`; parsear las
   columnas `date` con `pd.to_datetime(...)`. Si falta un CSV, mostrar el mensaje de
   [`03-dashboard.md`](03-dashboard.md).
+- **Dataset vacío:** si un CSV tiene 0 filas (o el filtro deja 0), mostrar «Sin datos» en KPIs y
+  gráficos, sin lanzar excepción (ver «Datasets vacíos» arriba).
 - **KPIs de cabecera** (desde `entregas_retrasos.csv`, fórmulas en
   [`01-grano-kpis.md`](01-grano-kpis.md#cuatro-kpis-de-cabecera-del-dashboard)):
 

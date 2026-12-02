@@ -47,6 +47,10 @@ IA-project-data-automation/
 │   ├── vendedores.sql
 │   └── entregas_retrasos.sql
 │
+├── kaggle/
+│   ├── scripts/                Cargadores de las tablas Olist (versionados)
+│   └── data/                   CSV descargados de Kaggle (locales, no se versionan)
+│
 ├── output/                     📂 CSV generados por el ETL (no se versionan)
 │   └── .gitkeep
 │
@@ -107,7 +111,8 @@ IA-project-data-automation/
 ### 2. Descargar el dataset
 
 Descarga el [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
-y descomprime el `.zip` en una carpeta, por ejemplo `kaggle/`.
+y descomprime el `.zip` dentro de `kaggle/data/` (crea esa carpeta localmente si aún no existe).
+Los CSV de origen no se suben a Git; los scripts de carga sí están versionados en `kaggle/scripts/`.
 
 ### 3. Crear la base de datos y cargar las tablas
 
@@ -130,6 +135,24 @@ Carga los CSV como tablas usando estos nombres para que todos trabajemos igual:
 | `product_category_name_translation.csv` | `categoria_traduccion` |
 
 Comprueba que se cargó todo: `SELECT COUNT(*) FROM orders;` debe devolver **99.441**.
+
+Para cargar las tablas con los scripts del repositorio, desde la raíz y con `.env` configurado,
+ejecuta cada comando una vez:
+
+```bash
+python -m kaggle.scripts.load_customers
+python -m kaggle.scripts.load_orders
+python -m kaggle.scripts.load_order_items
+python -m kaggle.scripts.load_order_payments
+python -m kaggle.scripts.load_order_reviews
+python -m kaggle.scripts.load_products
+python -m kaggle.scripts.load_sellers
+python -m kaggle.scripts.load_geolocation
+python -m kaggle.scripts.load_categoria_traduccion
+```
+
+Los cargadores usan las variables `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` y `DB_NAME` de
+`.env`, y se detienen si la tabla ya existe para no sobrescribir datos.
 
 ### 4. Entorno virtual y dependencias
 

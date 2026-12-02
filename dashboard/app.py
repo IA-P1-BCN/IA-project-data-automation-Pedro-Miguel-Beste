@@ -39,6 +39,36 @@ def load_csv(path: Path, modified_ns: int, size: int) -> pd.DataFrame:
     return frame
 
 
+def format_brl(amount: float) -> str:
+    return f"R$ {amount:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def show_metrics(orders: pd.DataFrame, source_empty: bool) -> None:
+    labels = ("Facturación total", "Pedidos realizados", "Ticket medio", "Entregas con retraso")
+    values = ("Sin datos",) * len(labels)
+    if not source_empty:
+        paid = orders.loc[orders["order_status"].eq("delivered"), "total_pagado"].dropna()
+        late = orders["con_retraso"].dropna()
+        values = (
+            format_brl(paid.sum()),
+            str(orders["order_id"].nunique()),
+            format_brl(paid.mean()) if not paid.empty else "Sin datos",
+            f"{late.mean():.1%}".replace(".", ",").replace("%", " %")
+            if not late.empty
+            else "Sin datos",
+        )
+    for column, label, value in zip(st.columns(len(labels)), labels, values, strict=True):
+        column.metric(label, value)
+
+
+def filter_rows(frame: pd.DataFrame, date_column: str, year: int | None, state: str | None):
+    if year is not None:
+        frame = frame.loc[frame[date_column].dt.year.eq(year)]
+    if state is not None:
+        frame = frame.loc[frame["estado"].eq(state)]
+    return frame
+
+
 def main() -> None:
     st.set_page_config(page_title="Olist", layout="wide")
     st.title("Olist")
@@ -58,6 +88,17 @@ def main() -> None:
     except (OSError, KeyError, ValueError) as error:
         st.error(f"No se pudieron cargar los CSV: {error}")
         return
+    orders = data[ORDERS]
+    years = sorted(orders["fecha_compra"].dt.year.dropna().unique())
+    states = sorted(orders["estado"].dropna().unique())
+    year = st.sidebar.selectbox(
+        "Año", [None, *years], format_func=lambda value: "Todos" if value is None else str(value)
+    )
+    state = st.sidebar.selectbox(
+        "Estado", [None, *states], format_func=lambda value: "Todos" if value is None else value
+    )
+    filtered_orders = filter_rows(orders, "fecha_compra", year, state)
+    show_metrics(filtered_orders, orders.empty)
 
 
 if __name__ == "__main__":

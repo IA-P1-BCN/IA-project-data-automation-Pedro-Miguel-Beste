@@ -46,13 +46,19 @@ Los CSV no llevan tipos; este es el acuerdo de cómo los interpreta el dashboard
 | `date` | `datetime64[ns]` | Leer con `pd.to_datetime(...)`. |
 | `boolean` | `boolean` (nullable) | `0`/`1`; nulo = vacío. |
 
-### Datasets vacíos (0 filas)
+### Estados vacíos: dos casos distintos
 
-- El ETL **siempre** escribe el CSV con la fila de cabecera, aunque el dataset tenga 0 filas, para
-  que el dashboard pueda cargarlo sin errores.
-- El dashboard, si un dataset tiene 0 filas (o un filtro deja 0 filas), muestra **«Sin datos»** en
-  KPIs y gráficos en lugar de fallar. Los KPIs con denominador 0 muestran «Sin datos» (ver
-  [`01-grano-kpis.md`](01-grano-kpis.md)).
+Hay que separar dos situaciones, porque no significan lo mismo:
+
+1. **Dataset vacío (el CSV existe pero tiene 0 filas).** No hay datos que analizar: el dashboard
+   muestra **«Sin datos»** en todos los KPIs y gráficos. El ETL **siempre** escribe la fila de
+   cabecera, aunque el dataset tenga 0 filas, para que el dashboard pueda cargarlo sin errores.
+2. **Filtro sin resultados (el dataset tiene filas, pero el filtro deja 0).** Sí hay datos; el
+   filtro solo los excluye todos. El comportamiento coincide con
+   [`01-grano-kpis.md`](01-grano-kpis.md):
+   - **Pedidos realizados** y **facturación total**: `0` (recuento/suma de un conjunto vacío).
+   - **Ticket medio** y **% de entregas con retraso**: **«Sin datos»** (denominador 0).
+   - **Gráficos**: «Sin datos» (no hay puntos que dibujar).
 
 ## 1. `clientes_actividad.csv`
 
@@ -131,8 +137,9 @@ Los CSV no llevan tipos; este es el acuerdo de cómo los interpreta el dashboard
 - **Carga:** `pd.read_csv("output/<dataset>.csv")` dentro de `@st.cache_data`; parsear las
   columnas `date` con `pd.to_datetime(...)`. Si falta un CSV, mostrar el mensaje de
   [`03-dashboard.md`](03-dashboard.md).
-- **Dataset vacío:** si un CSV tiene 0 filas (o el filtro deja 0), mostrar «Sin datos» en KPIs y
-  gráficos, sin lanzar excepción (ver «Datasets vacíos» arriba).
+- **Estados vacíos:** distinguir **dataset vacío** (0 filas en el CSV → «Sin datos» en todo) de
+  **filtro sin resultados** (pedidos y facturación a `0`; ticket medio y % de retrasos «Sin datos»;
+  gráficos «Sin datos»). Ver «Estados vacíos» arriba y [`01-grano-kpis.md`](01-grano-kpis.md).
 - **KPIs de cabecera** (desde `entregas_retrasos.csv`, fórmulas en
   [`01-grano-kpis.md`](01-grano-kpis.md#cuatro-kpis-de-cabecera-del-dashboard)):
 

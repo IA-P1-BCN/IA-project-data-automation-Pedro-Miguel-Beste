@@ -5,9 +5,16 @@ transformar y exportar** los datasets definidos en `queries/`.
 
 ## 1. Configuración (`src/config.py`)
 
-- Lee las variables de `.env` con `python-dotenv`.
-- Expone los parámetros de conexión (host, puerto, usuario, contraseña, base `olist`).
-- **Nunca** hardcodea credenciales. Si falta una variable, falla con un mensaje claro.
+- Lee el `.env` de la raíz del proyecto con `python-dotenv`, independientemente del directorio
+  desde el que se ejecute Python.
+- Usa `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` y `DB_NAME`.
+- Expone los parámetros mediante `get_database_config()`, que devuelve un `DatabaseConfig` con
+  puerto entero.
+- La configuración falla con `ValueError` si falta o está vacía una variable, si el puerto no es
+  entero o si no está entre 1 y 65535. El mensaje identifica las variables o el problema sin
+  mostrar sus valores.
+- **Nunca** hardcodea ni registra credenciales. `.env` está excluido de Git; `.env.example` contiene
+  únicamente valores de ejemplo.
 
 ## 2. Conexión a la base de datos
 

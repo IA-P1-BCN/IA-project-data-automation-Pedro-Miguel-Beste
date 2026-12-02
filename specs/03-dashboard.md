@@ -26,7 +26,7 @@ Usar **Plotly**. Cubrir los 4 ejes:
 
 | Eje | Gráfico propuesto |
 | :--- | :--- |
-| Clientes | Actividad/patrones de compra (p. ej. distribución de pedidos por cliente o ticket por cliente). |
+| Clientes | Distribución del total histórico de pedidos por cliente. El año y el estado seleccionan clientes por su pedido más reciente. |
 | Geografía | Ingresos por estado/ciudad de Brasil (barras o mapa). |
 | Tiempo | Evolución temporal de pedidos/pagos/tiempos de entrega. |
 | Vendedores/categorías | Top vendedores y/o categorías por ingresos o volumen. |

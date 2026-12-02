@@ -130,6 +130,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 - [x] Cargar los CSV con pandas (`@st.cache_data`). — _@BesteOzaydin_
 - [x] KPIs principales con `st.metric`. — _@BesteOzaydin_
 - [ ] Los 4 gráficos con Plotly.
+  - [x] Distribución de pedidos por cliente con filtros de año y estado. — _@BesteOzaydin_
 - [ ] Filtros interactivos en la barra lateral.
 - [ ] Documentar cómo ejecutarlo (`dashboard/README.md`).
 

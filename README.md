@@ -63,7 +63,8 @@ IA-project-data-automation/
 │   ├── 04-clientes_actividad.md
 │   ├── 05-catalogo_productos.md
 │   ├── 06-vendedores.md
-│   └── 07-entregas_retrasos.md
+│   ├── 07-entregas_retrasos.md
+│   └── 08-contrato-csv.md      Contrato de columnas y tipos de los CSV
 │
 ├── docs/                       📄 Documentación
 │   ├── INSTRUCCIONES.md        Enunciado original del proyecto
@@ -190,6 +191,8 @@ Las definiciones completas (reglas de validación y decisiones que protegen el g
 | `catalogo_productos.csv` | Un producto vendido | `product_id` | Unidades vendidas, ingresos, precio medio, nº de pedidos |
 | `vendedores.csv` | Un vendedor con ventas | `seller_id` | Ingresos, nº de pedidos, ticket medio, nº de productos, valoración media |
 | `entregas_retrasos.csv` | Un pedido | `order_id` | Tiempo de entrega, días de retraso, % de entregas con retraso, % a tiempo |
+
+El **contrato de columnas y tipos** de cada CSV está en [`specs/08-contrato-csv.md`](specs/08-contrato-csv.md).
 
 ---
 

@@ -7,6 +7,8 @@ generados por el ETL. No consulta MySQL ni escribe datos.
 
 - Leer `output/*.csv` con `pandas`.
 - Envolver la carga en `@st.cache_data` para no re-leer en cada interacción.
+- Las columnas y tipos esperados de cada CSV están en el contrato
+  [`08-contrato-csv.md`](08-contrato-csv.md); parsear las columnas de fecha con `pd.to_datetime`.
 - Si falta un CSV, mostrar un mensaje claro indicando ejecutar `python main.py`.
 
 ## KPIs (mínimo 4)

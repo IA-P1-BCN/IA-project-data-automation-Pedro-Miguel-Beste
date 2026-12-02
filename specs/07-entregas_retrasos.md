@@ -12,20 +12,12 @@ Analizar los **tiempos de entrega y los retrasos**: cuánto tarda cada pedido y 
 - Clave del grano: `order_id`.
 - Fuente: `orders`, `order_payments` agregada por pedido y `customers` para el estado brasileño.
 
-## Columnas esperadas (propuesta)
+## Columnas y tipos
 
-| Columna | Descripción |
-| :--- | :--- |
-| `order_id` | Identificador del pedido (clave). |
-| `estado` | Estado brasileño del cliente (`customers.customer_state`). |
-| `order_status` | Estado del pedido en `orders`. |
-| `total_pagado` | Suma de `order_payments.payment_value` por pedido en R$. Nulo si el pedido carece de importes registrados. |
-| `fecha_compra` | Fecha de compra. |
-| `fecha_entrega` | Fecha real de entrega. |
-| `fecha_estimada` | Fecha estimada de entrega. |
-| `dias_entrega` | Días entre compra y entrega real. |
-| `dias_retraso` | Días de retraso (entrega real − estimada). |
-| `con_retraso` | Verdadero si la entrega real fue en un día posterior al estimado. Nulo para pedidos sin estado `delivered` o sin alguna de las dos fechas. |
+Contrato completo (columna, tipo, nulabilidad y origen): [`08-contrato-csv.md`](08-contrato-csv.md#4-entregas_retrasoscsv).
+
+Clave del grano: `order_id`. Columnas: `order_id`, `estado`, `order_status`, `total_pagado`,
+`fecha_compra`, `fecha_entrega`, `fecha_estimada`, `dias_entrega`, `dias_retraso`, `con_retraso`.
 
 ## KPIs
 

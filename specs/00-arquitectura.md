@@ -26,6 +26,9 @@ Esto separa responsabilidades y permite (re)generar los datos sin tocar el dashb
 | Orquestación | `main.py` | — | `output/*.csv` | Un comando (`python main.py`) genera todos los CSV; aborta con mensaje claro si falla una validación. |
 | Consumo | `dashboard/app.py` | `output/*.csv` | UI Streamlit | Lee CSV con `@st.cache_data`; nunca escribe datos. |
 
+> El **contrato de columnas y tipos** de los `output/*.csv` que el ETL entrega al dashboard está en
+> [`08-contrato-csv.md`](08-contrato-csv.md).
+
 ## Flujo de ejecución
 
 1. `main.py` carga la configuración desde `.env`.

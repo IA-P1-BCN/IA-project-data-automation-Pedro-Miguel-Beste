@@ -53,7 +53,10 @@ validación rota y el detalle (p. ej. nº de duplicados).
 ## 6. Exportación
 
 - Destino: `output/<nombre>.csv` (uno por dataset).
-- Codificación **UTF-8**.
+- Codificación **UTF-8 sin BOM**.
+- Columnas y tipos según el contrato [`08-contrato-csv.md`](08-contrato-csv.md): coma como
+  separador, punto decimal, fechas `YYYY-MM-DD` y nulos como campo vacío.
+- Orden **determinista por la clave del grano**, para que la salida sea idempotente.
 - Los CSV **no se versionan** (`.gitignore`).
 
 ## 7. Manejo de errores y mensajes

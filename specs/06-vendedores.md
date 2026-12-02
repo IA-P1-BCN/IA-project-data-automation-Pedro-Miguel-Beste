@@ -12,18 +12,12 @@ Identificar los **vendedores clave** por ingresos, volumen y reputación.
 - Clave del grano: `seller_id`.
 - Fuentes: `order_items`, `sellers`, `orders`, `order_reviews`.
 
-## Columnas esperadas (propuesta)
+## Columnas y tipos
 
-| Columna | Descripción |
-| :--- | :--- |
-| `seller_id` | Identificador del vendedor (clave). |
-| `estado` | Estado del vendedor. |
-| `ciudad` | Ciudad del vendedor. |
-| `ingresos` | Suma de precio de los artículos vendidos. |
-| `pedidos` | Nº de pedidos del vendedor. |
-| `ticket_medio` | Ingreso medio por pedido. |
-| `productos` | Nº de productos distintos vendidos. |
-| `valoracion_media` | Media de la puntuación de reseñas. |
+Contrato completo (columna, tipo, nulabilidad y origen): [`08-contrato-csv.md`](08-contrato-csv.md#3-vendedorescsv).
+
+Clave del grano: `seller_id`. Columnas: `seller_id`, `estado`, `ciudad`, `ingresos`, `pedidos`,
+`ticket_medio`, `productos`, `valoracion_media`.
 
 ## KPIs
 

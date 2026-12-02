@@ -19,10 +19,13 @@ la intención, los contratos y las validaciones.
 | [`05-catalogo_productos.md`](05-catalogo_productos.md) | Dataset `catalogo_productos.csv`. |
 | [`06-vendedores.md`](06-vendedores.md) | Dataset `vendedores.csv`. |
 | [`07-entregas_retrasos.md`](07-entregas_retrasos.md) | Dataset `entregas_retrasos.csv`. |
+| [`08-contrato-csv.md`](08-contrato-csv.md) | Contrato de columnas y tipos de los CSV (ETL → dashboard). |
 
 ## Cómo usar estos specs
 
 1. Antes de escribir una consulta, lee `01-grano-kpis.md` y el spec del dataset.
-2. Antes de tocar el ETL, lee `02-etl.md` (sobre todo las validaciones obligatorias).
-3. Antes de tocar el dashboard, lee `03-dashboard.md` (mínimos de entrega).
+2. Antes de tocar el ETL, lee `02-etl.md` (sobre todo las validaciones obligatorias) y el
+   `08-contrato-csv.md` (columnas y tipos de salida).
+3. Antes de tocar el dashboard, lee `03-dashboard.md` (mínimos de entrega) y el
+   `08-contrato-csv.md` (columnas y tipos que consume).
 4. Si tomas una decisión que cambia el diseño, actualiza el spec correspondiente.

@@ -13,19 +13,12 @@ con qué frecuencia y cuánto gasta.
 - Clave del grano: `customer_unique_id` (la persona real; `customer_id` es por pedido).
 - Fuentes: `orders`, `customers`, `order_payments`.
 
-## Columnas esperadas (propuesta)
+## Columnas y tipos
 
-| Columna | Descripción |
-| :--- | :--- |
-| `customer_unique_id` | Identificador del cliente (clave). |
-| `pedidos` | Nº de pedidos realizados. |
-| `gasto_total` | Suma de pagos del cliente. |
-| `ticket_medio` | Gasto medio por pedido. |
-| `primera_compra` | Fecha del primer pedido. |
-| `ultima_compra` | Fecha del último pedido. |
-| `recencia_dias` | Días desde la última compra. |
-| `estado` | Estado del cliente. |
-| `ciudad` | Ciudad del cliente. |
+Contrato completo (columna, tipo, nulabilidad y origen): [`08-contrato-csv.md`](08-contrato-csv.md#1-clientes_actividadcsv).
+
+Clave del grano: `customer_unique_id`. Columnas: `customer_unique_id`, `pedidos`, `gasto_total`,
+`ticket_medio`, `primera_compra`, `ultima_compra`, `recencia_dias`, `estado`, `ciudad`.
 
 ## KPIs
 

@@ -26,6 +26,8 @@ transformar y exportar** los datasets definidos en `queries/`.
 
 - Para cada dataset se ejecuta su archivo en `queries/` (`clientes_actividad.sql`,
   `catalogo_productos.sql`, `vendedores.sql`, `entregas_retrasos.sql`).
+- Las consultas **no fijan el esquema**: usan la base de la conexión (`DB_NAME`), para que el
+  proyecto funcione aunque la base no se llame `olist`.
 - El resultado se carga en un `DataFrame` de pandas.
 - La lógica de agregación vive en el **SQL**; el ETL no "arregla" granos rotos en post-proceso.
 

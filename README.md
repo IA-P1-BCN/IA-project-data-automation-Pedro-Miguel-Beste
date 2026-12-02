@@ -176,7 +176,8 @@ streamlit run dashboard/app.py
 > agregar antes, la facturación se infla (~26% en Olist). El ETL debe **validar el grano en
 > cada ejecución**.
 
-La cabecera del dashboard mostrará **facturación total**, **pedidos realizados**, **ticket medio**
+La cabecera del dashboard mostrará **facturación total** (importe pagado por pedidos entregados,
+incluido el flete), **pedidos realizados**, **ticket medio**
 y **porcentaje de entregas con retraso**. Las [fórmulas y fuentes](specs/01-grano-kpis.md#cuatro-kpis-de-cabecera-del-dashboard)
 detallan qué pedidos entran en cada cálculo.
 

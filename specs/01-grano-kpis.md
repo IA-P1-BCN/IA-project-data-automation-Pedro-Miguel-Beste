@@ -32,7 +32,7 @@ cada ejecución (ver [`02-etl.md`](02-etl.md)).
 | KPI | Fórmula | Origen en MySQL |
 | :--- | :--- | :--- |
 | Pedidos realizados | Contar los `order_id` distintos de todos los pedidos, incluidos los cancelados. | `orders.order_id` |
-| Facturación total (R$) | Sumar los pagos registrados de los pedidos con `order_status = 'delivered'`. | `orders.order_status`, `order_payments.payment_value` |
+| Facturación total (R$) | Sumar los importes pagados, incluido el flete, de los pedidos con `order_status = 'delivered'`. | `orders.order_status`, `order_payments.payment_value` |
 | Ticket medio (R$) | Dividir esa facturación entre el número de pedidos entregados con al menos un importe de pago registrado. | `orders.order_id`, `orders.order_status`, `order_payments.payment_value` |
 | Entregas con retraso (%) | Dividir el número de pedidos entregados cuya fecha real es posterior a la estimada entre el número de pedidos entregados con ambas fechas, y multiplicar por 100. Comparar por día de calendario. Una entrega en la fecha estimada cuenta como puntual. | `orders.order_status`, `orders.order_delivered_customer_date`, `orders.order_estimated_delivery_date` |
 

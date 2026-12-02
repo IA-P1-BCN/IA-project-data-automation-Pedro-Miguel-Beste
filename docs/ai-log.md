@@ -19,6 +19,7 @@ estado real: se actualiza **después de completar cada tarea con éxito**.
 | :--- | :--- | :--- |
 | Miguel Matesanz | Data / ETL / Dashboard | `@mmatesanzg23` |
 | Pedro | _(por definir)_ | `@PDguezPgr` |
+| Beste Ozaydin | _(por definir)_ | `@BesteOzaydin` |
 
 ## 🗂️ Tablero de tareas (GitHub Projects)
 

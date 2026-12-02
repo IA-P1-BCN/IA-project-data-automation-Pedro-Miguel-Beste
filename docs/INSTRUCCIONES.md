@@ -36,7 +36,7 @@ vendedores pequeños publican productos y los clientes los compran. Son **99.441
 ### Instalación
 
 1. Descarguen el dataset de Kaggle: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
-   (necesitan una cuenta gratuita de Kaggle). Descomprimen el `.zip` en `kaggle/data/`.
+   (necesitan una cuenta gratuita de Kaggle). Descomprimen el `.zip` en una carpeta, por ejemplo `kaggle/`.
 2. Creen la base de datos en MySQL:
 
    ```sql
@@ -77,7 +77,7 @@ vendedores pequeños publican productos y los clientes los compran. Son **99.441
        "product_category_name_translation.csv": "categoria_traduccion",
    }
    for archivo, tabla in tablas.items():
-        df = pd.read_csv(f"kaggle/data/{archivo}")
+       df = pd.read_csv(f"kaggle/{archivo}")
        for c in df.columns:
            if c.endswith(("_date", "_timestamp", "_at")):
                df[c] = pd.to_datetime(df[c])  # las fechas llegan como texto

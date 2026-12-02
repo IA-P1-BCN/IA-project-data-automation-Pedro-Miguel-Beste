@@ -13,7 +13,7 @@ env/
 output/*.csv
 
 # Downloaded Kaggle source data; the loader scripts remain versioned
-/kaggle/data/*.csv
+/kaggle/data/
 
 # OS / editors
 .DS_Store

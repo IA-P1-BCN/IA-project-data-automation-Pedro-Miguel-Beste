@@ -113,6 +113,8 @@ IA-project-data-automation/
 Descarga el [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 y descomprime el `.zip` dentro de `kaggle/data/` (crea esa carpeta localmente si aún no existe).
 Los CSV de origen no se suben a Git; los scripts de carga sí están versionados en `kaggle/scripts/`.
+`docs/INSTRUCCIONES.md` conserva el enunciado original; para este repositorio, sigue las instrucciones
+de este README y usa los scripts versionados.
 
 ### 3. Crear la base de datos y cargar las tablas
 

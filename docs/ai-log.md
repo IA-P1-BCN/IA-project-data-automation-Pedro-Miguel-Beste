@@ -55,7 +55,8 @@ por el campo `Estado daily` y filtrada por la etiqueta `daily`. El workflow
 [`.github/workflows/daily.yml`](../.github/workflows/daily.yml) crea una issue con la plantilla
 de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. Requiere el secret
 `DAILY_TOKEN` (PAT con scopes `repo` y `project`). Las dailies se mueven manualmente a
-`Completadas`, que hace de historial.
+`Completadas`, que hace de historial. Configuración y resolución de problemas:
+[`daily.md`](daily.md).
 
 > **Reparto pendiente:** las tareas están creadas sin asignar; se reparten entre Miguel y Pedro
 > en el tablero.

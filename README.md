@@ -176,7 +176,11 @@ streamlit run dashboard/app.py
 > agregar antes, la facturación se infla (~26% en Olist). El ETL debe **validar el grano en
 > cada ejecución**.
 
-Las definiciones definitivas viven en [`specs/01-grano-kpis.md`](specs/01-grano-kpis.md). Propuesta inicial a validar por el equipo:
+La cabecera del dashboard mostrará **facturación total**, **pedidos realizados**, **ticket medio**
+y **porcentaje de entregas con retraso**. Las [fórmulas y fuentes](specs/01-grano-kpis.md#cuatro-kpis-de-cabecera-del-dashboard)
+detallan qué pedidos entran en cada cálculo.
+
+Propuesta de KPIs por dataset:
 
 | Dataset (`output/`) | Grano (una fila = …) | KPIs principales (propuesta) |
 | :--- | :--- | :--- |

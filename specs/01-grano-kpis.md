@@ -23,6 +23,23 @@ cada ejecución (ver `02-etl.md`).
 | `vendedores.csv` | `order_items`, `sellers`, `orders`, `order_reviews` | Un vendedor | `seller_id` | Ingresos, nº de pedidos, ticket medio, nº de productos, valoración media |
 | `entregas_retrasos.csv` | `orders` | Un pedido | `order_id` | Tiempo de entrega (días), días de retraso, % de entregas con retraso, % a tiempo |
 
+## Cuatro KPIs de cabecera del dashboard
+
+| KPI | Fórmula | Origen en MySQL |
+| :--- | :--- | :--- |
+| Pedidos realizados | Contar los `order_id` distintos de todos los pedidos, incluidos los cancelados. | `orders.order_id` |
+| Facturación total (R$) | Sumar los pagos registrados de los pedidos con `order_status = 'delivered'`. | `orders.order_status`, `order_payments.payment_value` |
+| Ticket medio (R$) | Dividir esa facturación entre el número de pedidos entregados con al menos un importe de pago registrado. | `orders.order_id`, `orders.order_status`, `order_payments.payment_value` |
+| Entregas con retraso (%) | Dividir el número de pedidos entregados cuya fecha real es posterior a la estimada entre el número de pedidos entregados con ambas fechas, y multiplicar por 100. Comparar por día de calendario. Una entrega en la fecha estimada cuenta como puntual. | `orders.order_status`, `orders.order_delivered_customer_date`, `orders.order_estimated_delivery_date` |
+
+El ETL suma los pagos por `order_id` antes de unirlos a los pedidos. El dashboard calcula
+los cuatro KPIs desde [`entregas_retrasos.csv`](07-entregas_retrasos.md), que conserva una fila
+por pedido. Los filtros de año y estado se aplican antes del cálculo y se basan en la fecha
+de compra y el estado brasileño del cliente.
+
+Con un conjunto filtrado vacío, los pedidos y la facturación muestran cero. Si el denominador
+del ticket medio o del porcentaje de retrasos es cero, el dashboard muestra «Sin datos».
+
 ## Reglas para validar el grano
 
 1. **Sin duplicados** en la clave del grano (`drop_duplicates`/`GROUP BY` correcto).
@@ -35,5 +52,5 @@ cada ejecución (ver `02-etl.md`).
 ## Decisiones a confirmar por el equipo
 
 - [ ] Validar el **grano** de cada uno de los 4 datasets.
-- [ ] Validar los **KPIs** de cada dataset (y los ≥4 KPIs globales del dashboard).
+- [ ] Validar los **KPIs** de cada dataset.
 - [ ] Confirmar la **tolerancia** aceptable en la reconciliación de facturación.

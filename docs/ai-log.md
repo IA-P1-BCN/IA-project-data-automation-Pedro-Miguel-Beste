@@ -107,8 +107,8 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 - [x] Plotly.
 - [x] Git y cuenta de GitHub.
 - [x] Entorno virtual (`.venv`) creado e instalado (`pip install -r requirements.txt`). — _@BesteOzaydin_
-- [ ] Herramientas de desarrollo instaladas (`pip install -r requirements-dev.txt`).
-- [x] Variables de entorno de conexión configuradas en `.env`.
+- [x] Herramientas de desarrollo instaladas (`pip install -r requirements-dev.txt`). — _@mmatesanzg23_
+- [x] Variables de conexión configuradas en `.env` y documentadas en `.env.example`; `src/config.py` las carga y valida (issue #4). — _@mmatesanzg23_
 
 ---
 
@@ -158,3 +158,4 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-01 | Carga de Olist en MySQL: 9 tablas verificadas e `orders` con 99.441 pedidos (issue #2) | _@mmatesanzg23_ |
 | 2026-12-01 | Montaje inicial del proyecto junto a @mmatesanzg23: documentación base, specs, tablero y flujo de PRs | _@PDguezPgr_ |
 | 2026-12-02 | Grano y clave de los 4 datasets en `specs/01-grano-kpis.md` y `README.md` (issue #6, PR #46) | _@PDguezPgr_ |
+| 2026-12-02 | Configuración de `.env` y `.env.example`, con carga y validación en `src/config.py` (issue #4) | _@mmatesanzg23_ |

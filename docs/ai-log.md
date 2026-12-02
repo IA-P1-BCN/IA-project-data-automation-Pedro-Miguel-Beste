@@ -77,7 +77,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 ## 🧭 Lo que tienen que decidir
 
-- [ ] Definir el **grano** de cada dataset (ver [`specs/01-grano-kpis.md`](../specs/01-grano-kpis.md)).
+- [x] Definir el **grano** de cada dataset (ver [`specs/01-grano-kpis.md`](../specs/01-grano-kpis.md)). — _@PDguezPgr_
 - [ ] Definir los **KPIs** a mostrar.
 - [ ] Escribir **una consulta SQL por dataset** que respete su grano (`queries/*.sql`).
 - [ ] Documentar el grano y los KPIs en el [`README.md`](../README.md).
@@ -154,3 +154,5 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-01 | Dependencias runtime/dev y estandarización del proyecto en Python 3.12 | _@mmatesanzg23_ |
 | 2026-12-01 | CI en PRs: Ruff, compilación Python y marcado automático de las casillas aplicables | _@mmatesanzg23_ |
 | 2026-12-01 | Carga de Olist en MySQL: 9 tablas verificadas e `orders` con 99.441 pedidos (issue #2) | _@mmatesanzg23_ |
+| 2026-12-01 | Montaje inicial del proyecto junto a @mmatesanzg23: documentación base, specs, tablero y flujo de PRs | _@PDguezPgr_ |
+| 2026-12-02 | Grano y clave de los 4 datasets en `specs/01-grano-kpis.md` y `README.md` (issue #6, PR #46) | _@PDguezPgr_ |

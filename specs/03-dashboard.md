@@ -11,10 +11,10 @@ generados por el ETL. No consulta MySQL ni escribe datos.
 
 ## KPIs (mínimo 4)
 
-Mostrar arriba con `st.metric`. Propuesta (validar en `01-grano-kpis.md`):
+Mostrar arriba con `st.metric`, según las [fórmulas y fuentes acordadas](01-grano-kpis.md#cuatro-kpis-de-cabecera-del-dashboard):
 
 1. Facturación total.
-2. Número de pedidos.
+2. Pedidos realizados.
 3. Ticket medio.
 4. % de entregas con retraso.
 

@@ -80,9 +80,9 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 ## 🧭 Lo que tienen que decidir
 
 - [x] Definir el **grano** de cada dataset (ver [`specs/01-grano-kpis.md`](../specs/01-grano-kpis.md)). — _@PDguezPgr_
-- [ ] Definir los **KPIs** a mostrar.
+- [x] Definir los **KPIs** a mostrar. — _@BesteOzaydin_
 - [ ] Escribir **una consulta SQL por dataset** que respete su grano (`queries/*.sql`).
-- [ ] Documentar el grano y los KPIs en el [`README.md`](../README.md).
+- [x] Documentar el grano y los KPIs en el [`README.md`](../README.md). — _@PDguezPgr, @BesteOzaydin_
 
 ## 📦 Condiciones de entrega
 

@@ -39,4 +39,5 @@ Tiempo de entrega (días), días de retraso, % de entregas con retraso, % a tiem
 
 - `orders` ya está a grano pedido: **no** unir con `order_items` ni `order_reviews` en el mismo
   dataset sin agregar antes.
-- Definir cómo tratar `order_status` no entregados (excluir o marcar como nulo) y documentarlo.
+- Los pedidos no entregados se incluyen con `dias_entrega`, `dias_retraso` y `con_retraso` nulos
+  (decisión en [`01-grano-kpis.md`](01-grano-kpis.md)).

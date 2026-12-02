@@ -12,7 +12,7 @@ la intención, los contratos y las validaciones.
 | Spec | Contenido |
 | :--- | :--- |
 | [`00-arquitectura.md`](00-arquitectura.md) | Flujo del pipeline, capas y contratos entre ellas. |
-| [`01-grano-kpis.md`](01-grano-kpis.md) | Grano y KPIs de cada dataset (propuesta a validar). |
+| [`01-grano-kpis.md`](01-grano-kpis.md) | Grano, clave del grano y KPIs de cada dataset. |
 | [`02-etl.md`](02-etl.md) | Conexión, extracción, validación de grano, transformación y export. |
 | [`03-dashboard.md`](03-dashboard.md) | KPIs, gráficos, filtros y caché del dashboard. |
 | [`04-clientes_actividad.md`](04-clientes_actividad.md) | Dataset `clientes_actividad.csv`. |

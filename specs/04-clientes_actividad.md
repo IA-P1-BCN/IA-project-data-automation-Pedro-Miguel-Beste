@@ -40,4 +40,5 @@ Nº de clientes, pedidos por cliente, ticket medio, gasto total, recencia.
 ## Notas
 
 - Para no inflar el gasto, agregar pagos **antes** de unir con clientes (por pedido).
-- La geografía debe salir de `customers` a nivel del cliente, no por pedido.
+- La geografía sale de `customers`, pero un cliente puede tener varios pedidos con ciudad/estado
+  distintos: se toma la del pedido más reciente (ver [`01-grano-kpis.md`](01-grano-kpis.md)).

@@ -43,3 +43,5 @@ Tiempo de entrega (días), días de retraso, % de entregas con retraso, % a tiem
   dataset sin agregar antes.
 - Conservar todos los pedidos para el KPI «Pedidos realizados», incluidos los cancelados.
   Unir los pagos agregados mediante `LEFT JOIN` para conservar también los pedidos sin pagos.
+- Los pedidos no entregados se incluyen con `dias_entrega`, `dias_retraso` y `con_retraso` nulos
+  (decisión en [`01-grano-kpis.md`](01-grano-kpis.md)).

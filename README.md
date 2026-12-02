@@ -180,14 +180,15 @@ La cabecera del dashboard mostrará **facturación total**, **pedidos realizados
 y **porcentaje de entregas con retraso**. Las [fórmulas y fuentes](specs/01-grano-kpis.md#cuatro-kpis-de-cabecera-del-dashboard)
 detallan qué pedidos entran en cada cálculo.
 
-Propuesta de KPIs por dataset:
+Las definiciones completas (reglas de validación y decisiones que protegen el grano) viven en
+[`specs/01-grano-kpis.md`](specs/01-grano-kpis.md). Resumen:
 
-| Dataset (`output/`) | Grano (una fila = …) | KPIs principales (propuesta) |
-| :--- | :--- | :--- |
-| `clientes_actividad.csv` | Un cliente único (`customer_unique_id`) | Nº de clientes, pedidos por cliente, ticket medio, gasto total, recencia |
-| `catalogo_productos.csv` | Un producto (`product_id`) | Unidades vendidas, ingresos, precio medio, nº de pedidos |
-| `vendedores.csv` | Un vendedor (`seller_id`) | Ingresos, nº de pedidos, ticket medio, nº de productos, valoración media |
-| `entregas_retrasos.csv` | Un pedido (`order_id`) | Tiempo de entrega, días de retraso, % de entregas con retraso, % a tiempo |
+| Dataset (`output/`) | Una fila = … | Clave del grano | KPIs principales |
+| :--- | :--- | :--- | :--- |
+| `clientes_actividad.csv` | Un cliente único | `customer_unique_id` | Nº de clientes, pedidos por cliente, ticket medio, gasto total, recencia |
+| `catalogo_productos.csv` | Un producto vendido | `product_id` | Unidades vendidas, ingresos, precio medio, nº de pedidos |
+| `vendedores.csv` | Un vendedor con ventas | `seller_id` | Ingresos, nº de pedidos, ticket medio, nº de productos, valoración media |
+| `entregas_retrasos.csv` | Un pedido | `order_id` | Tiempo de entrega, días de retraso, % de entregas con retraso, % a tiempo |
 
 ---
 

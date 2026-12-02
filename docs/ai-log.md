@@ -81,6 +81,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 - [x] Definir el **grano** de cada dataset (ver [`specs/01-grano-kpis.md`](../specs/01-grano-kpis.md)). — _@PDguezPgr_
 - [x] Definir los **KPIs** a mostrar. — _@BesteOzaydin_
+- [x] Definir las **columnas y tipos** de cada CSV (contrato ETL → dashboard, ver [`specs/08-contrato-csv.md`](../specs/08-contrato-csv.md)). — _@PDguezPgr_
 - [ ] Escribir **una consulta SQL por dataset** que respete su grano (`queries/*.sql`).
 - [x] Documentar el grano y los KPIs en el [`README.md`](../README.md). — _@PDguezPgr, @BesteOzaydin_
 
@@ -159,3 +160,4 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-01 | Montaje inicial del proyecto junto a @mmatesanzg23: documentación base, specs, tablero y flujo de PRs | _@PDguezPgr_ |
 | 2026-12-02 | Grano y clave de los 4 datasets en `specs/01-grano-kpis.md` y `README.md` (issue #6, PR #46) | _@PDguezPgr_ |
 | 2026-12-02 | Configuración de `.env` y `.env.example`, con carga y validación en `src/config.py` (issue #4) | _@mmatesanzg23_ |
+| 2026-12-02 | Contrato de columnas y tipos de los 4 CSV en `specs/08-contrato-csv.md` (issue #8) | _@PDguezPgr_ |

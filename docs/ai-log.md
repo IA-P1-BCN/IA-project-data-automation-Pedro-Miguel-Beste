@@ -131,6 +131,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 - [x] KPIs principales con `st.metric`. — _@BesteOzaydin_
 - [ ] Los 4 gráficos con Plotly.
   - [x] Distribución de pedidos por cliente con filtros de año y estado. — _@BesteOzaydin_
+  - [x] Facturación por estado del cliente con filtros de año y estado. — _@BesteOzaydin_
 - [ ] Filtros interactivos en la barra lateral.
 - [ ] Documentar cómo ejecutarlo (`dashboard/README.md`).
 

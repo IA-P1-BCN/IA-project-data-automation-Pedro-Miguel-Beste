@@ -110,6 +110,22 @@ def main() -> None:
         figure = go.Figure(go.Bar(x=distribution.index.tolist(), y=distribution.tolist()))
         figure.update_layout(xaxis_title="Pedidos por cliente", yaxis_title="Número de clientes")
         st.plotly_chart(figure)
+    st.subheader("Facturación por estado")
+    paid_orders = filtered_orders.loc[filtered_orders["order_status"].eq("delivered")]
+    revenue_by_state = (
+        paid_orders.dropna(subset=["estado", "total_pagado"])
+        .groupby("estado")["total_pagado"]
+        .sum()
+        .sort_values(ascending=False, kind="stable")
+    )
+    if revenue_by_state.empty:
+        st.info("Sin datos para los filtros seleccionados.")
+    else:
+        figure = go.Figure(
+            go.Bar(x=revenue_by_state.index.tolist(), y=revenue_by_state.tolist())
+        )
+        figure.update_layout(xaxis_title="Estado del cliente", yaxis_title="Facturación (R$)")
+        st.plotly_chart(figure)
 
 
 if __name__ == "__main__":

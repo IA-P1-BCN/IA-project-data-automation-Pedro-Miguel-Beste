@@ -127,7 +127,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 ### Dashboard
 
-- [ ] Cargar los CSV con pandas (`@st.cache_data`).
+- [x] Cargar los CSV con pandas (`@st.cache_data`). — _@BesteOzaydin_
 - [ ] KPIs principales con `st.metric`.
 - [ ] Los 4 gráficos con Plotly.
 - [ ] Filtros interactivos en la barra lateral.

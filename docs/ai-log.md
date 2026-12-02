@@ -162,3 +162,4 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-02 | Configuración de `.env` y `.env.example`, con carga y validación en `src/config.py` (issue #4) | _@mmatesanzg23_ |
 | 2026-12-02 | Contrato de columnas y tipos de los 4 CSV en `specs/08-contrato-csv.md` (issue #8) | _@PDguezPgr_ |
 | 2026-12-02 | Scripts de carga Olist versionados en `kaggle/scripts/`; CSV de origen locales en `kaggle/data/` y excluidos de Git | _@mmatesanzg23_ |
+| 2026-12-02 | Implementación del ETL (`src/olist_ETL.py`) y `main.py`: extrae, valida y exporta los datasets a `output/` según el contrato (issue #11) | _@PDguezPgr_ |

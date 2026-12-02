@@ -3,7 +3,7 @@
 Documento **oficial y vivo** de seguimiento de tareas del proyecto. Debe reflejar siempre el
 estado real: se actualiza **después de completar cada tarea con éxito**.
 
-**Última actualización:** 2026-12-01
+**Última actualización:** 2026-12-02
 
 ## Convenciones de este documento
 
@@ -104,7 +104,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 - [x] Streamlit.
 - [x] Plotly.
 - [x] Git y cuenta de GitHub.
-- [x] Entorno virtual (`.venv`) creado e instalado (`pip install -r requirements.txt`).
+- [x] Entorno virtual (`.venv`) creado e instalado (`pip install -r requirements.txt`). — _@BesteOzaydin_
 - [ ] Herramientas de desarrollo instaladas (`pip install -r requirements-dev.txt`).
 - [x] Variables de entorno de conexión configuradas en `.env`.
 

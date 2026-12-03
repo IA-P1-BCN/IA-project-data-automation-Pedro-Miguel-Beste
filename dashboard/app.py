@@ -100,6 +100,10 @@ def main() -> None:
     year = st.sidebar.selectbox(
         "Año", [None, *years], format_func=lambda value: "Todos" if value is None else str(value)
     )
+    st.sidebar.caption(
+        "El año corresponde a la fecha de compra del pedido. "
+        "En el gráfico de clientes se usa su última compra."
+    )
     state = st.sidebar.selectbox(
         "Estado", [None, *states], format_func=lambda value: "Todos" if value is None else value
     )
@@ -113,7 +117,11 @@ def main() -> None:
     else:
         distribution = customers["pedidos"].value_counts().sort_index()
         figure = go.Figure(go.Bar(x=distribution.index.tolist(), y=distribution.tolist()))
-        figure.update_layout(xaxis_title="Pedidos por cliente", yaxis_title="Número de clientes")
+        figure.update_layout(
+            xaxis_type="category",
+            xaxis_title="N.º de pedidos del cliente",
+            yaxis_title="N.º de clientes",
+        )
         st.plotly_chart(figure)
 
 

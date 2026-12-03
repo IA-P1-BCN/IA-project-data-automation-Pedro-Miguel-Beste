@@ -167,3 +167,4 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-02 | Implementación del ETL (`src/olist_ETL.py`) y `main.py`: extrae, valida y exporta los datasets a `output/` según el contrato (issue #11) | _@PDguezPgr_ |
 | 2026-12-03 | Consulta `queries/catalogo_productos.sql` a grano `product_id`, con ingresos sin flete y categoría traducida (issue #16) | _@mmatesanzg23_ |
 | 2026-12-03 | Consulta `queries/vendedores.sql` a grano `seller_id`, con reseñas agregadas por pedido antes de promediar (issue #17) | _@mmatesanzg23_ |
+| 2026-12-03 | Consulta `queries/entregas_retrasos.sql` a grano `order_id`, con pagos agregados y retraso en días naturales (issue #18) | _@mmatesanzg23_ |

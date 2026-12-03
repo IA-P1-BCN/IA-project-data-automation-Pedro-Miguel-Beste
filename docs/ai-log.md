@@ -127,7 +127,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 ### Dashboard
 
-- [ ] Cargar los CSV con pandas (`@st.cache_data`).
+- [x] Cargar los CSV con pandas (`@st.cache_data`). — _@BesteOzaydin_
 - [ ] KPIs principales con `st.metric`.
 - [ ] Los 4 gráficos con Plotly.
 - [ ] Filtros interactivos en la barra lateral.
@@ -165,3 +165,5 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-02 | Conexión a MySQL en `src/config.py`: URL de SQLAlchemy, motor y prueba `SELECT 1` (issue #10) | _@PDguezPgr_ |
 | 2026-12-02 | Consulta `queries/clientes_actividad.sql` a grano `customer_unique_id`, con validación de grano y recencia sobre la fecha máxima de compra (issue #15) | _@mmatesanzg23_ |
 | 2026-12-02 | Implementación del ETL (`src/olist_ETL.py`) y `main.py`: extrae, valida y exporta los datasets a `output/` según el contrato (issue #11) | _@PDguezPgr_ |
+| 2026-12-03 | Consulta `queries/catalogo_productos.sql` a grano `product_id`, con ingresos sin flete y categoría traducida (issue #16) | _@mmatesanzg23_ |
+| 2026-12-03 | Consulta `queries/vendedores.sql` a grano `seller_id`, con reseñas agregadas por pedido antes de promediar (issue #17) | _@mmatesanzg23_ |

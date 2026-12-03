@@ -3,7 +3,7 @@
 Documento **oficial y vivo** de seguimiento de tareas del proyecto. Debe reflejar siempre el
 estado real: se actualiza **después de completar cada tarea con éxito**.
 
-**Última actualización:** 2026-12-02
+**Última actualización:** 2026-12-03
 
 ## Convenciones de este documento
 
@@ -162,3 +162,4 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-02 | Grano y clave de los 4 datasets en `specs/01-grano-kpis.md` y `README.md` (issue #6, PR #46) | _@PDguezPgr_ |
 | 2026-12-02 | Configuración de `.env` y `.env.example`, con carga y validación en `src/config.py` (issue #4) | _@mmatesanzg23_ |
 | 2026-12-02 | Contrato de columnas y tipos de los 4 CSV en `specs/08-contrato-csv.md` (issue #8) | _@PDguezPgr_ |
+| 2026-12-03 | Cuatro KPIs de Streamlit con filtros de año y estado (issue #21, PR #58) | _@BesteOzaydin_ |

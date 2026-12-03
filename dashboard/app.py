@@ -39,6 +39,41 @@ def load_csv(path: Path, modified_ns: int, size: int) -> pd.DataFrame:
     return frame
 
 
+def format_brl(amount: float) -> str:
+    integer_part, decimal_part = f"{amount:,.2f}".split(".")
+    return f"R$ {integer_part.replace(',', '.')},{decimal_part}"
+
+
+def show_metrics(filtered_orders: pd.DataFrame, orders_csv_empty: bool) -> None:
+    labels = ("Facturación total", "Pedidos realizados", "Ticket medio", "% de entregas con retraso")
+    values = ("Sin datos",) * len(labels)
+    if not orders_csv_empty:
+        paid = filtered_orders.loc[
+            filtered_orders["order_status"].eq("delivered"), "total_pagado"
+        ].dropna()
+        late = filtered_orders["con_retraso"].dropna()
+        values = (
+            format_brl(paid.sum()),
+            str(filtered_orders["order_id"].nunique()),
+            format_brl(paid.mean()) if not paid.empty else "Sin datos",
+            f"{late.mean():.1%}".replace(".", ",").replace("%", " %")
+            if not late.empty
+            else "Sin datos",
+        )
+    for column, label, value in zip(st.columns(len(labels)), labels, values, strict=True):
+        column.metric(label, value)
+
+
+def filter_rows(
+    frame: pd.DataFrame, date_column: str, year: int | None, state: str | None
+) -> pd.DataFrame:
+    if year is not None:
+        frame = frame.loc[frame[date_column].dt.year.eq(year)]
+    if state is not None:
+        frame = frame.loc[frame["estado"].eq(state)]
+    return frame
+
+
 def main() -> None:
     st.set_page_config(page_title="Olist", layout="wide")
     st.title("Olist")
@@ -58,6 +93,17 @@ def main() -> None:
     except (OSError, KeyError, ValueError) as error:
         st.error(f"No se pudieron cargar los CSV: {error}")
         return
+    orders = data[ORDERS]
+    years = sorted(orders["fecha_compra"].dt.year.dropna().astype(int).unique())
+    states = sorted(orders["estado"].dropna().unique())
+    year = st.sidebar.selectbox(
+        "Año", [None, *years], format_func=lambda value: "Todos" if value is None else str(value)
+    )
+    state = st.sidebar.selectbox(
+        "Estado", [None, *states], format_func=lambda value: "Todos" if value is None else value
+    )
+    filtered_orders = filter_rows(orders, "fecha_compra", year, state)
+    show_metrics(filtered_orders, orders_csv_empty=orders.empty)
 
 
 if __name__ == "__main__":

@@ -161,4 +161,5 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-02 | Grano y clave de los 4 datasets en `specs/01-grano-kpis.md` y `README.md` (issue #6, PR #46) | _@PDguezPgr_ |
 | 2026-12-02 | Configuración de `.env` y `.env.example`, con carga y validación en `src/config.py` (issue #4) | _@mmatesanzg23_ |
 | 2026-12-02 | Contrato de columnas y tipos de los 4 CSV en `specs/08-contrato-csv.md` (issue #8) | _@PDguezPgr_ |
+| 2026-12-02 | Scripts de carga Olist versionados en `kaggle/scripts/`; CSV de origen locales en `kaggle/data/` y excluidos de Git | _@mmatesanzg23_ |
 | 2026-12-02 | Conexión a MySQL en `src/config.py`: URL de SQLAlchemy, motor y prueba `SELECT 1` (issue #10) | _@PDguezPgr_ |

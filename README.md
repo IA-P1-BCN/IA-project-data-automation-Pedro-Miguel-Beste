@@ -181,6 +181,12 @@ cp .env.example .env
 
 > 🔒 `.env` contiene credenciales y **no se sube a Git** (está en `.gitignore`).
 
+Comprueba que la conexión funciona (debe imprimir «Conexión a MySQL correcta»):
+
+```bash
+python -m src.config
+```
+
 ---
 
 ## ▶️ Uso

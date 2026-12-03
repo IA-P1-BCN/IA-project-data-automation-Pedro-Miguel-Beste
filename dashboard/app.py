@@ -44,15 +44,17 @@ def format_brl(amount: float) -> str:
     return f"R$ {amount:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-def show_metrics(orders: pd.DataFrame, source_empty: bool) -> None:
-    labels = ("Facturación total", "Pedidos realizados", "Ticket medio", "Entregas con retraso")
+def show_metrics(filtered_orders: pd.DataFrame, orders_csv_empty: bool) -> None:
+    labels = ("Facturación total", "Pedidos realizados", "Ticket medio", "% de entregas con retraso")
     values = ("Sin datos",) * len(labels)
-    if not source_empty:
-        paid = orders.loc[orders["order_status"].eq("delivered"), "total_pagado"].dropna()
-        late = orders["con_retraso"].dropna()
+    if not orders_csv_empty:
+        paid = filtered_orders.loc[
+            filtered_orders["order_status"].eq("delivered"), "total_pagado"
+        ].dropna()
+        late = filtered_orders["con_retraso"].dropna()
         values = (
             format_brl(paid.sum()),
-            str(orders["order_id"].nunique()),
+            str(filtered_orders["order_id"].nunique()),
             format_brl(paid.mean()) if not paid.empty else "Sin datos",
             f"{late.mean():.1%}".replace(".", ",").replace("%", " %")
             if not late.empty
@@ -99,7 +101,7 @@ def main() -> None:
         "Estado", [None, *states], format_func=lambda value: "Todos" if value is None else value
     )
     filtered_orders = filter_rows(orders, "fecha_compra", year, state)
-    show_metrics(filtered_orders, orders.empty)
+    show_metrics(filtered_orders, orders_csv_empty=orders.empty)
     customers = filter_rows(data[CUSTOMERS], "ultima_compra", year, state)
     st.subheader("Pedidos por cliente")
     st.caption("El año y el estado del cliente corresponden a su pedido más reciente.")

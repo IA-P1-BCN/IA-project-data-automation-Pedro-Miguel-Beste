@@ -133,15 +133,19 @@ def export_dataset(df: pd.DataFrame, dataset: str, output_dir: Path = OUTPUT_DIR
 
     - Codificación UTF-8 sin BOM, separador coma, fechas YYYY-MM-DD, nulos en campo vacío.
     - Orden determinista por la clave del grano.
-    - Columnas en el orden definido por el contrato.
+    - Columnas en el orden definido por el contrato; falla si falta alguna.
     """
     spec = DATASETS[dataset]
     out = df.copy()
+    missing = [column for column in spec["columns"] if column not in out.columns]
+    if missing:
+        raise ValueError(
+            f"[{dataset}] Faltan columnas del contrato: {', '.join(missing)}"
+        )
+    out = out.loc[:, spec["columns"]]
     out = out.sort_values(by=spec["grain"])
-    if all(column in out.columns for column in spec["columns"]):
-        out = out.loc[:, spec["columns"]]
     for column in spec["columns"]:
-        if column in BOOLEAN_COLUMNS and column in out.columns:
+        if column in BOOLEAN_COLUMNS:
             out[column] = out[column].astype("Int64")
     path = output_dir / spec["file"]
     out.to_csv(

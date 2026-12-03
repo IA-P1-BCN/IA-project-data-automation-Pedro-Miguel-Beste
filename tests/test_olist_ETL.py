@@ -77,3 +77,9 @@ def test_validate_grain_fails_on_duplicates():
     df = pd.DataFrame({"order_id": ["1", "1"]})
     with pytest.raises(ValueError, match="duplicados"):
         olist_ETL.validate_grain("entregas_retrasos", df, "order_id")
+
+
+def test_export_dataset_fails_on_missing_columns(tmp_path):
+    df = _entregas_df().drop(columns=["con_retraso"])
+    with pytest.raises(ValueError, match="Faltan columnas del contrato"):
+        olist_ETL.export_dataset(df, "entregas_retrasos", output_dir=tmp_path)

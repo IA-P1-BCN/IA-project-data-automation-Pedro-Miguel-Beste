@@ -130,7 +130,8 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 - [x] Cargar los CSV con pandas (`@st.cache_data`). — _@BesteOzaydin_
 - [x] KPIs principales con `st.metric`. — _@BesteOzaydin_
 - [ ] Los 4 gráficos con Plotly.
-- [ ] Filtros interactivos en la barra lateral.
+- [ ] Filtros interactivos en la barra lateral (#26). Los filtros de año y estado ya se aplican
+  a los KPIs en #21. Queda verificar su efecto en todos los gráficos.
 - [ ] Documentar cómo ejecutarlo (`dashboard/README.md`).
 
 ### 🌟 Extras (opcionales)

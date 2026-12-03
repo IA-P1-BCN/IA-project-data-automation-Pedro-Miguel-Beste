@@ -41,7 +41,8 @@ def load_csv(path: Path, modified_ns: int, size: int) -> pd.DataFrame:
 
 
 def format_brl(amount: float) -> str:
-    return f"R$ {amount:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    integer_part, decimal_part = f"{amount:,.2f}".split(".")
+    return f"R$ {integer_part.replace(',', '.')},{decimal_part}"
 
 
 def show_metrics(filtered_orders: pd.DataFrame, orders_csv_empty: bool) -> None:
@@ -64,7 +65,9 @@ def show_metrics(filtered_orders: pd.DataFrame, orders_csv_empty: bool) -> None:
         column.metric(label, value)
 
 
-def filter_rows(frame: pd.DataFrame, date_column: str, year: int | None, state: str | None):
+def filter_rows(
+    frame: pd.DataFrame, date_column: str, year: int | None, state: str | None
+) -> pd.DataFrame:
     if year is not None:
         frame = frame.loc[frame[date_column].dt.year.eq(year)]
     if state is not None:
@@ -92,7 +95,7 @@ def main() -> None:
         st.error(f"No se pudieron cargar los CSV: {error}")
         return
     orders = data[ORDERS]
-    years = sorted(orders["fecha_compra"].dt.year.dropna().unique())
+    years = sorted(orders["fecha_compra"].dt.year.dropna().astype(int).unique())
     states = sorted(orders["estado"].dropna().unique())
     year = st.sidebar.selectbox(
         "Año", [None, *years], format_func=lambda value: "Todos" if value is None else str(value)

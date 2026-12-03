@@ -161,8 +161,9 @@ Hay que separar dos situaciones, porque no significan lo mismo:
 
 Estas son las decisiones que el contrato asume; conviene validarlas en la PR:
 
-1. **Fecha de referencia de `recencia_dias`.** Se propone la **fecha máxima de `ultima_compra`**
-   del propio dataset (no «hoy»), para que el ETL sea idempotente y reproducible.
+1. **Fecha de referencia de `recencia_dias`.** Acordada: la **fecha máxima de `ultima_compra`**
+   del propio dataset (no «hoy»), para que el ETL sea idempotente y reproducible. Implementada en
+   [`../queries/clientes_actividad.sql`](../queries/clientes_actividad.sql) (issue #15).
 2. **Fechas a granularidad de día.** Los KPIs de entrega comparan por día de calendario, así que
    las fechas se exportan como `YYYY-MM-DD`. Si el dashboard necesitara la hora, habría que cambiar
    el tipo a `datetime`.

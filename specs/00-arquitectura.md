@@ -20,7 +20,7 @@ Esto separa responsabilidades y permite (re)generar los datos sin tocar el dashb
 
 | Capa | Archivo(s) | Entrada | Salida | Contrato |
 | :--- | :--- | :--- | :--- | :--- |
-| Configuración | `src/config.py` | `.env` | Objeto/valores de conexión | Credenciales nunca hardcodeadas; `.env` no se versiona. |
+| Configuración | `src/config.py` | `.env` | Configuración, URL y motor SQLAlchemy | Credenciales nunca hardcodeadas; `.env` no se versiona. |
 | Consultas | `queries/*.sql` | — | SQL que respeta el grano | Una fila = la unidad declarada en `01-grano-kpis.md`. |
 | Extracción/Transformación | `src/olist_ETL.py` | SQL + conexión | `DataFrame` validado | Ejecuta SQL, valida grano, transforma, exporta. |
 | Orquestación | `main.py` | — | `output/*.csv` | Un comando (`python main.py`) genera todos los CSV; aborta con mensaje claro si falla una validación. |

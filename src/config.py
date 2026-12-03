@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
+from sqlalchemy import URL, create_engine, text
+from sqlalchemy.engine import Engine
 
 _ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 _REQUIRED_VARIABLES = ("DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME")
@@ -46,3 +48,42 @@ def get_database_config() -> DatabaseConfig:
         password=values["DB_PASSWORD"] or "",
         database=values["DB_NAME"] or "",
     )
+
+
+def get_database_url() -> URL:
+    """Construye la URL de conexión a partir de la configuración validada."""
+    config = get_database_config()
+    return URL.create(
+        "mysql+mysqlconnector",
+        username=config.user,
+        password=config.password,
+        host=config.host,
+        port=config.port,
+        database=config.database,
+    )
+
+
+def get_engine() -> Engine:
+    """Crea el motor de SQLAlchemy (no abre conexión hasta que se usa)."""
+    return create_engine(get_database_url(), pool_pre_ping=True)
+
+
+def test_connection() -> None:
+    """Comprueba que MySQL responde ejecutando un `SELECT 1`."""
+    config = get_database_config()
+    engine = get_engine()
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except Exception as exc:
+        raise ConnectionError(
+            f"No se pudo conectar a MySQL en {config.host}:{config.port} "
+            f"(base de datos '{config.database}'): {exc}"
+        ) from exc
+    finally:
+        engine.dispose()
+
+
+if __name__ == "__main__":
+    test_connection()
+    print("Conexión a MySQL correcta")

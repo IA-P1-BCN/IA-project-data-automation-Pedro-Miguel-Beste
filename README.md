@@ -47,6 +47,10 @@ IA-project-data-automation/
 │   ├── vendedores.sql
 │   └── entregas_retrasos.sql
 │
+├── kaggle/
+│   ├── scripts/                Cargadores de las tablas Olist (versionados)
+│   └── data/                   CSV descargados de Kaggle (locales, no se versionan)
+│
 ├── output/                     📂 CSV generados por el ETL (no se versionan)
 │   └── .gitkeep
 │
@@ -63,7 +67,8 @@ IA-project-data-automation/
 │   ├── 04-clientes_actividad.md
 │   ├── 05-catalogo_productos.md
 │   ├── 06-vendedores.md
-│   └── 07-entregas_retrasos.md
+│   ├── 07-entregas_retrasos.md
+│   └── 08-contrato-csv.md      Contrato de columnas y tipos de los CSV
 │
 ├── docs/                       📄 Documentación
 │   ├── INSTRUCCIONES.md        Enunciado original del proyecto
@@ -106,7 +111,10 @@ IA-project-data-automation/
 ### 2. Descargar el dataset
 
 Descarga el [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
-y descomprime el `.zip` en una carpeta, por ejemplo `kaggle/`.
+y descomprime el `.zip` dentro de `kaggle/data/` (crea esa carpeta localmente si aún no existe).
+Los CSV de origen no se suben a Git; los scripts de carga sí están versionados en `kaggle/scripts/`.
+`docs/INSTRUCCIONES.md` conserva el enunciado original; para este repositorio, sigue las instrucciones
+de este README y usa los scripts versionados.
 
 ### 3. Crear la base de datos y cargar las tablas
 
@@ -129,6 +137,24 @@ Carga los CSV como tablas usando estos nombres para que todos trabajemos igual:
 | `product_category_name_translation.csv` | `categoria_traduccion` |
 
 Comprueba que se cargó todo: `SELECT COUNT(*) FROM orders;` debe devolver **99.441**.
+
+Para cargar las tablas con los scripts del repositorio, desde la raíz y con `.env` configurado,
+ejecuta cada comando una vez:
+
+```bash
+python -m kaggle.scripts.load_customers
+python -m kaggle.scripts.load_orders
+python -m kaggle.scripts.load_order_items
+python -m kaggle.scripts.load_order_payments
+python -m kaggle.scripts.load_order_reviews
+python -m kaggle.scripts.load_products
+python -m kaggle.scripts.load_sellers
+python -m kaggle.scripts.load_geolocation
+python -m kaggle.scripts.load_categoria_traduccion
+```
+
+Los cargadores usan las variables `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` y `DB_NAME` de
+`.env`, y se detienen si la tabla ya existe para no sobrescribir datos.
 
 ### 4. Entorno virtual y dependencias
 
@@ -155,6 +181,12 @@ cp .env.example .env
 
 > 🔒 `.env` contiene credenciales y **no se sube a Git** (está en `.gitignore`).
 
+Comprueba que la conexión funciona (debe imprimir «Conexión a MySQL correcta»):
+
+```bash
+python -m src.config
+```
+
 ---
 
 ## ▶️ Uso
@@ -176,14 +208,22 @@ streamlit run dashboard/app.py
 > agregar antes, la facturación se infla (~26% en Olist). El ETL debe **validar el grano en
 > cada ejecución**.
 
-Las definiciones definitivas viven en [`specs/01-grano-kpis.md`](specs/01-grano-kpis.md). Propuesta inicial a validar por el equipo:
+La cabecera del dashboard mostrará **facturación total** (importe pagado por pedidos entregados,
+incluido el flete), **pedidos realizados**, **ticket medio**
+y **porcentaje de entregas con retraso**. Las [fórmulas y fuentes](specs/01-grano-kpis.md#cuatro-kpis-de-cabecera-del-dashboard)
+detallan qué pedidos entran en cada cálculo.
 
-| Dataset (`output/`) | Grano (una fila = …) | KPIs principales (propuesta) |
-| :--- | :--- | :--- |
-| `clientes_actividad.csv` | Un cliente único (`customer_unique_id`) | Nº de clientes, pedidos por cliente, ticket medio, gasto total, recencia |
-| `catalogo_productos.csv` | Un producto (`product_id`) | Unidades vendidas, ingresos, precio medio, nº de pedidos |
-| `vendedores.csv` | Un vendedor (`seller_id`) | Ingresos, nº de pedidos, ticket medio, nº de productos, valoración media |
-| `entregas_retrasos.csv` | Un pedido (`order_id`) | Tiempo de entrega, días de retraso, % de entregas con retraso, % a tiempo |
+Las definiciones completas (reglas de validación y decisiones que protegen el grano) viven en
+[`specs/01-grano-kpis.md`](specs/01-grano-kpis.md). Resumen:
+
+| Dataset (`output/`) | Una fila = … | Clave del grano | KPIs principales |
+| :--- | :--- | :--- | :--- |
+| `clientes_actividad.csv` | Un cliente único | `customer_unique_id` | Nº de clientes, pedidos por cliente, ticket medio, gasto total, recencia |
+| `catalogo_productos.csv` | Un producto vendido | `product_id` | Unidades vendidas, ingresos, precio medio, nº de pedidos |
+| `vendedores.csv` | Un vendedor con ventas | `seller_id` | Ingresos, nº de pedidos, ticket medio, nº de productos, valoración media |
+| `entregas_retrasos.csv` | Un pedido | `order_id` | Tiempo de entrega, días de retraso, % de entregas con retraso, % a tiempo |
+
+El **contrato de columnas y tipos** de cada CSV está en [`specs/08-contrato-csv.md`](specs/08-contrato-csv.md).
 
 ---
 

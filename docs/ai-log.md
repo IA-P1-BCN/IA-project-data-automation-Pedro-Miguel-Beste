@@ -3,7 +3,7 @@
 Documento **oficial y vivo** de seguimiento de tareas del proyecto. Debe reflejar siempre el
 estado real: se actualiza **después de completar cada tarea con éxito**.
 
-**Última actualización:** 2026-12-01
+**Última actualización:** 2026-12-03
 
 ## Convenciones de este documento
 
@@ -19,6 +19,7 @@ estado real: se actualiza **después de completar cada tarea con éxito**.
 | :--- | :--- | :--- |
 | Miguel Matesanz | Data / ETL / Dashboard | `@mmatesanzg23` |
 | Pedro | _(por definir)_ | `@PDguezPgr` |
+| Beste Ozaydin | _(por definir)_ | `@BesteOzaydin` |
 
 ## 🗂️ Tablero de tareas (GitHub Projects)
 
@@ -54,7 +55,8 @@ por el campo `Estado daily` y filtrada por la etiqueta `daily`. El workflow
 [`.github/workflows/daily.yml`](../.github/workflows/daily.yml) crea una issue con la plantilla
 de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. Requiere el secret
 `DAILY_TOKEN` (PAT con scopes `repo` y `project`). Las dailies se mueven manualmente a
-`Completadas`, que hace de historial.
+`Completadas`, que hace de historial. Configuración y resolución de problemas:
+[`daily.md`](daily.md).
 
 > **Reparto pendiente:** las tareas están creadas sin asignar; se reparten entre Miguel y Pedro
 > en el tablero.
@@ -77,10 +79,11 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 ## 🧭 Lo que tienen que decidir
 
-- [ ] Definir el **grano** de cada dataset (ver [`specs/01-grano-kpis.md`](../specs/01-grano-kpis.md)).
-- [ ] Definir los **KPIs** a mostrar.
+- [x] Definir el **grano** de cada dataset (ver [`specs/01-grano-kpis.md`](../specs/01-grano-kpis.md)). — _@PDguezPgr_
+- [x] Definir los **KPIs** a mostrar. — _@BesteOzaydin_
+- [x] Definir las **columnas y tipos** de cada CSV (contrato ETL → dashboard, ver [`specs/08-contrato-csv.md`](../specs/08-contrato-csv.md)). — _@PDguezPgr_
 - [ ] Escribir **una consulta SQL por dataset** que respete su grano (`queries/*.sql`).
-- [ ] Documentar el grano y los KPIs en el [`README.md`](../README.md).
+- [x] Documentar el grano y los KPIs en el [`README.md`](../README.md). — _@PDguezPgr, @BesteOzaydin_
 
 ## 📦 Condiciones de entrega
 
@@ -93,20 +96,20 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 ## 🧰 Tecnologías instaladas
 
-- [ ] Python 3.12 instalado (ver `.python-version`).
-- [ ] MySQL instalado y en ejecución.
-- [ ] Base de datos `olist` creada (`SELECT COUNT(*) FROM orders;` = 99.441).
-- [ ] Dataset Olist descargado de Kaggle y tablas cargadas.
-- [ ] pandas.
-- [ ] SQLAlchemy.
-- [ ] mysql-connector-python.
-- [ ] python-dotenv.
-- [ ] Streamlit.
-- [ ] Plotly.
-- [ ] Git y cuenta de GitHub.
-- [ ] Entorno virtual (`.venv`) creado e instalado (`pip install -r requirements.txt`).
-- [ ] Herramientas de desarrollo instaladas (`pip install -r requirements-dev.txt`).
-- [ ] Variables de entorno configuradas en `.env` (a partir de `.env.example`).
+- [x] Python 3.12 instalado (ver `.python-version`).
+- [x] MySQL instalado y en ejecución.
+- [x] Base de datos `olist` creada (`SELECT COUNT(*) FROM orders;` = 99.441).
+- [x] Dataset Olist descargado de Kaggle y tablas cargadas.
+- [x] pandas.
+- [x] SQLAlchemy.
+- [x] mysql-connector-python.
+- [x] python-dotenv.
+- [x] Streamlit.
+- [x] Plotly.
+- [x] Git y cuenta de GitHub.
+- [x] Entorno virtual (`.venv`) creado e instalado (`pip install -r requirements.txt`). — _@BesteOzaydin_
+- [x] Herramientas de desarrollo instaladas (`pip install -r requirements-dev.txt`). — _@mmatesanzg23_
+- [x] Variables de conexión configuradas en `.env` y documentadas en `.env.example`; `src/config.py` las carga y valida (issue #4). — _@mmatesanzg23_
 
 ---
 
@@ -124,10 +127,13 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 ### Dashboard
 
-- [ ] Cargar los CSV con pandas (`@st.cache_data`).
-- [ ] KPIs principales con `st.metric`.
+- [x] Cargar los CSV con pandas (`@st.cache_data`). — _@BesteOzaydin_
+- [x] KPIs principales con `st.metric`. — _@BesteOzaydin_
 - [ ] Los 4 gráficos con Plotly.
-- [ ] Filtros interactivos en la barra lateral.
+  - [x] Distribución de pedidos por cliente con filtros de año y estado. — _@BesteOzaydin_
+  - [x] Facturación por estado del cliente con filtros de año y estado. — _@BesteOzaydin_
+- [ ] Filtros interactivos en la barra lateral (#26). Los filtros de año y estado ya se aplican
+  a los KPIs en #21. Queda verificar su efecto en todos los gráficos.
 - [ ] Documentar cómo ejecutarlo (`dashboard/README.md`).
 
 ### 🌟 Extras (opcionales)
@@ -152,3 +158,17 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-01 | Vista `Dailies` (Nueva / En curso / Completadas) y workflow diario a las 9:00 Europe/Madrid | _@mmatesanzg23_ |
 | 2026-12-01 | Norma obligatoria: solo el compañero que no abrió la PR puede aprobarla y mergearla | _@mmatesanzg23_ |
 | 2026-12-01 | Dependencias runtime/dev y estandarización del proyecto en Python 3.12 | _@mmatesanzg23_ |
+| 2026-12-01 | CI en PRs: Ruff, compilación Python y marcado automático de las casillas aplicables | _@mmatesanzg23_ |
+| 2026-12-01 | Carga de Olist en MySQL: 9 tablas verificadas e `orders` con 99.441 pedidos (issue #2) | _@mmatesanzg23_ |
+| 2026-12-01 | Montaje inicial del proyecto junto a @mmatesanzg23: documentación base, specs, tablero y flujo de PRs | _@PDguezPgr_ |
+| 2026-12-02 | Grano y clave de los 4 datasets en `specs/01-grano-kpis.md` y `README.md` (issue #6, PR #46) | _@PDguezPgr_ |
+| 2026-12-02 | Configuración de `.env` y `.env.example`, con carga y validación en `src/config.py` (issue #4) | _@mmatesanzg23_ |
+| 2026-12-02 | Contrato de columnas y tipos de los 4 CSV en `specs/08-contrato-csv.md` (issue #8) | _@PDguezPgr_ |
+| 2026-12-02 | Scripts de carga Olist versionados en `kaggle/scripts/`; CSV de origen locales en `kaggle/data/` y excluidos de Git | _@mmatesanzg23_ |
+| 2026-12-02 | Conexión a MySQL en `src/config.py`: URL de SQLAlchemy, motor y prueba `SELECT 1` (issue #10) | _@PDguezPgr_ |
+| 2026-12-02 | Consulta `queries/clientes_actividad.sql` a grano `customer_unique_id`, con validación de grano y recencia sobre la fecha máxima de compra (issue #15) | _@mmatesanzg23_ |
+| 2026-12-02 | Implementación del ETL (`src/olist_ETL.py`) y `main.py`: extrae, valida y exporta los datasets a `output/` según el contrato (issue #11) | _@PDguezPgr_ |
+| 2026-12-03 | Cuatro KPIs de Streamlit con filtros de año y estado (issue #21, PR #58) | _@BesteOzaydin_ |
+| 2026-12-03 | Consulta `queries/catalogo_productos.sql` a grano `product_id`, con ingresos sin flete y categoría traducida (issue #16) | _@mmatesanzg23_ |
+| 2026-12-03 | Consulta `queries/vendedores.sql` a grano `seller_id`, con reseñas agregadas por pedido antes de promediar (issue #17) | _@mmatesanzg23_ |
+| 2026-12-03 | Consulta `queries/entregas_retrasos.sql` a grano `order_id`, con pagos agregados y retraso en días naturales (issue #18) | _@mmatesanzg23_ |

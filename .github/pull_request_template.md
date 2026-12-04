@@ -6,11 +6,20 @@
 
 ## Tipo de cambio
 
+<!-- Las casillas de esta sección se marcan automáticamente según los archivos modificados. -->
+
 - [ ] Documentación / Grano / KPIs (`README.md`)
 - [ ] Consultas SQL (`queries/`)
 - [ ] Pipeline ETL (`src/`, `main.py`)
 - [ ] Dashboard (`dashboard/app.py`)
 - [ ] Otro: <!-- describe -->
+
+## Comprobaciones automáticas de CI
+
+<!-- No editar a mano: las marca .github/workflows/ci.yml -->
+
+- [ ] Lint (`ruff check .`)
+- [ ] Sintaxis Python (`python -m compileall`)
 
 ## Juego de pruebas / Validaciones realizadas
 

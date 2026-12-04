@@ -5,20 +5,36 @@ transformar y exportar** los datasets definidos en `queries/`.
 
 ## 1. Configuración (`src/config.py`)
 
-- Lee las variables de `.env` con `python-dotenv`.
-- Expone los parámetros de conexión (host, puerto, usuario, contraseña, base `olist`).
-- **Nunca** hardcodea credenciales. Si falta una variable, falla con un mensaje claro.
+- Lee el `.env` de la raíz del proyecto con `python-dotenv`, independientemente del directorio
+  desde el que se ejecute Python.
+- Usa `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` y `DB_NAME`.
+- Expone los parámetros mediante `get_database_config()`, que devuelve un `DatabaseConfig` con
+  puerto entero.
+- Expone `get_database_url()`, que construye la URL de SQLAlchemy con `URL.create` (sin concatenar
+  cadenas, para que una contraseña con caracteres especiales no rompa la conexión).
+- Expone `get_engine()`, que crea el motor de SQLAlchemy (`mysql+mysqlconnector`, `pool_pre_ping`).
+- Expone `test_connection()`, que ejecuta `SELECT 1` y lanza `ConnectionError` con un mensaje claro
+  (host, puerto y base; nunca la contraseña). `python -m src.config` prueba la conexión.
+- La configuración falla con `ValueError` si falta o está vacía una variable, si el puerto no es
+  entero o si no está entre 1 y 65535. El mensaje identifica las variables o el problema sin
+  mostrar sus valores.
+- **Nunca** hardcodea ni registra credenciales. `.env` está excluido de Git; `.env.example` contiene
+  únicamente valores de ejemplo.
 
 ## 2. Conexión a la base de datos
 
-- Motor SQLAlchemy: `mysql+mysqlconnector://<usuario>:<password>@<host>:<puerto>/<base>`.
+- Motor SQLAlchemy: `mysql+mysqlconnector`, construido con `URL.create` a partir de
+  `get_database_config()` (no se concatena la cadena de conexión).
 - Driver: `mysql-connector-python`.
-- Si la conexión falla, se informa y se detiene la ejecución.
+- Si la conexión falla, se informa y se detiene la ejecución; `test_connection()` lanza un
+  `ConnectionError` claro sin exponer la contraseña.
 
 ## 3. Extracción
 
 - Para cada dataset se ejecuta su archivo en `queries/` (`clientes_actividad.sql`,
   `catalogo_productos.sql`, `vendedores.sql`, `entregas_retrasos.sql`).
+- Las consultas **no fijan el esquema**: usan la base de la conexión (`DB_NAME`), para que el
+  proyecto funcione aunque la base no se llame `olist`.
 - El resultado se carga en un `DataFrame` de pandas.
 - La lógica de agregación vive en el **SQL**; el ETL no "arregla" granos rotos en post-proceso.
 
@@ -46,7 +62,10 @@ validación rota y el detalle (p. ej. nº de duplicados).
 ## 6. Exportación
 
 - Destino: `output/<nombre>.csv` (uno por dataset).
-- Codificación **UTF-8**.
+- Codificación **UTF-8 sin BOM**.
+- Columnas y tipos según el contrato [`08-contrato-csv.md`](08-contrato-csv.md): coma como
+  separador, punto decimal, fechas `YYYY-MM-DD` y nulos como campo vacío.
+- Orden **determinista por la clave del grano**, para que la salida sea idempotente.
 - Los CSV **no se versionan** (`.gitignore`).
 
 ## 7. Manejo de errores y mensajes

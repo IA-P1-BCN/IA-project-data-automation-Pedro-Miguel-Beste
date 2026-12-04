@@ -10,20 +10,14 @@ Analizar los **tiempos de entrega y los retrasos**: cuánto tarda cada pedido y 
 
 - **Una fila = un pedido.**
 - Clave del grano: `order_id`.
-- Fuente: `orders` (fechas de compra, aprobación, envío, entrega real y estimada).
+- Fuente: `orders`, `order_payments` agregada por pedido y `customers` para el estado brasileño.
 
-## Columnas esperadas (propuesta)
+## Columnas y tipos
 
-| Columna | Descripción |
-| :--- | :--- |
-| `order_id` | Identificador del pedido (clave). |
-| `estado` | Estado del pedido y del cliente (según diseño). |
-| `fecha_compra` | Fecha de compra. |
-| `fecha_entrega` | Fecha real de entrega. |
-| `fecha_estimada` | Fecha estimada de entrega. |
-| `dias_entrega` | Días entre compra y entrega real. |
-| `dias_retraso` | Días de retraso (entrega real − estimada). |
-| `con_retraso` | Booleano/flag: llegó tarde sí/no. |
+Contrato completo (columna, tipo, nulabilidad y origen): [`08-contrato-csv.md`](08-contrato-csv.md#4-entregas_retrasoscsv).
+
+Clave del grano: `order_id`. Columnas: `order_id`, `estado`, `order_status`, `total_pagado`,
+`fecha_compra`, `fecha_entrega`, `fecha_estimada`, `dias_entrega`, `dias_retraso`, `con_retraso`.
 
 ## KPIs
 
@@ -39,4 +33,7 @@ Tiempo de entrega (días), días de retraso, % de entregas con retraso, % a tiem
 
 - `orders` ya está a grano pedido: **no** unir con `order_items` ni `order_reviews` en el mismo
   dataset sin agregar antes.
-- Definir cómo tratar `order_status` no entregados (excluir o marcar como nulo) y documentarlo.
+- Conservar todos los pedidos para el KPI «Pedidos realizados», incluidos los cancelados.
+  Unir los pagos agregados mediante `LEFT JOIN` para conservar también los pedidos sin pagos.
+- Los pedidos no entregados se incluyen con `dias_entrega`, `dias_retraso` y `con_retraso` nulos
+  (decisión en [`01-grano-kpis.md`](01-grano-kpis.md)).

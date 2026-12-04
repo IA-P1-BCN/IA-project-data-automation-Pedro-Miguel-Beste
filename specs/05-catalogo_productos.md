@@ -12,16 +12,12 @@ Identificar los **productos y categorías clave** por volumen e ingresos, y anal
 - Clave del grano: `product_id`.
 - Fuentes: `order_items`, `products`, `categoria_traduccion`.
 
-## Columnas esperadas (propuesta)
+## Columnas y tipos
 
-| Columna | Descripción |
-| :--- | :--- |
-| `product_id` | Identificador del producto (clave). |
-| `categoria` | Categoría traducida (inglés) si existe. |
-| `unidades_vendidas` | Total de unidades vendidas. |
-| `ingresos` | Suma de precio de los artículos vendidos. |
-| `precio_medio` | Precio medio del producto. |
-| `pedidos` | Nº de pedidos que incluyen el producto. |
+Contrato completo (columna, tipo, nulabilidad y origen): [`08-contrato-csv.md`](08-contrato-csv.md#2-catalogo_productoscsv).
+
+Clave del grano: `product_id`. Columnas: `product_id`, `categoria`, `unidades_vendidas`,
+`ingresos`, `precio_medio`, `pedidos`.
 
 ## KPIs
 
@@ -37,3 +33,6 @@ Unidades vendidas, ingresos, precio medio, nº de pedidos.
 
 - Agregar `order_items` por `product_id` **antes** de unir con `products`/categorías.
 - Unir la traducción de categoría por `product_category_name`; manejar categorías sin traducción.
+- El join con `products` es `LEFT JOIN` para conservar el grano (`COUNT(DISTINCT product_id)`
+  de `order_items`) aunque existan `product_id` huérfanos; en ese caso `categoria` queda nula
+  (permitido por el contrato). El universo sigue siendo productos vendidos.

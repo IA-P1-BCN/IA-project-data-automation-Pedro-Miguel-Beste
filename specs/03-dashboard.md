@@ -7,14 +7,16 @@ generados por el ETL. No consulta MySQL ni escribe datos.
 
 - Leer `output/*.csv` con `pandas`.
 - Envolver la carga en `@st.cache_data` para no re-leer en cada interacción.
+- Las columnas y tipos esperados de cada CSV están en el contrato
+  [`08-contrato-csv.md`](08-contrato-csv.md); parsear las columnas de fecha con `pd.to_datetime`.
 - Si falta un CSV, mostrar un mensaje claro indicando ejecutar `python main.py`.
 
 ## KPIs (mínimo 4)
 
-Mostrar arriba con `st.metric`. Propuesta (validar en `01-grano-kpis.md`):
+Mostrar arriba con `st.metric`, según las [fórmulas y fuentes acordadas](01-grano-kpis.md#cuatro-kpis-de-cabecera-del-dashboard):
 
 1. Facturación total.
-2. Número de pedidos.
+2. Pedidos realizados.
 3. Ticket medio.
 4. % de entregas con retraso.
 
@@ -24,8 +26,8 @@ Usar **Plotly**. Cubrir los 4 ejes:
 
 | Eje | Gráfico propuesto |
 | :--- | :--- |
-| Clientes | Actividad/patrones de compra (p. ej. distribución de pedidos por cliente o ticket por cliente). |
-| Geografía | Ingresos por estado/ciudad de Brasil (barras o mapa). |
+| Clientes | Distribución del total histórico de pedidos por cliente. El año y el estado seleccionan clientes por su pedido más reciente. |
+| Geografía | Facturación por estado del cliente en Brasil (barras). Suma de pagos de pedidos entregados, con flete. Los pedidos sin estado quedan fuera del gráfico. |
 | Tiempo | Evolución temporal de pedidos/pagos/tiempos de entrega. |
 | Vendedores/categorías | Top vendedores y/o categorías por ingresos o volumen. |
 

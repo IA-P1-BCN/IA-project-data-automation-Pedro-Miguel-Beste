@@ -29,6 +29,43 @@ def test_validar_clave_falla_con_duplicados():
         validaciones.validar_clave(df, "order_id", "entregas_retrasos")
 
 
+def test_validar_clave_compuesta_ok():
+    df = pd.DataFrame(
+        {
+            "seller_id": ["s1", "s1"],
+            "anio": [2017, 2018],
+            "estado": ["SP", "SP"],
+        }
+    )
+    validaciones.validar_clave(
+        df, ["seller_id", "anio", "estado"], "vendedores_dashboard"
+    )
+
+
+def test_validar_clave_compuesta_falla_con_duplicados():
+    df = pd.DataFrame(
+        {
+            "seller_id": ["s1", "s1"],
+            "anio": [2018, 2018],
+            "estado": ["SP", "SP"],
+        }
+    )
+    with pytest.raises(ValueError, match="combinaciones duplicadas"):
+        validaciones.validar_clave(
+            df, ["seller_id", "anio", "estado"], "vendedores_dashboard"
+        )
+
+
+def test_validar_clave_compuesta_falla_con_nulos():
+    df = pd.DataFrame(
+        {"categoria": ["cama", None], "anio": [2017, 2018], "estado": ["SP", "RJ"]}
+    )
+    with pytest.raises(ValueError, match="valores nulos"):
+        validaciones.validar_clave(
+            df, ["categoria", "anio", "estado"], "categorias_dashboard"
+        )
+
+
 def test_validar_recuento_ok():
     validaciones.validar_recuento("entregas_retrasos", 99441, 99441)
 

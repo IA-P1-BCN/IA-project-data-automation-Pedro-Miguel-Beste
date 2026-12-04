@@ -17,6 +17,8 @@ reglas de validación, en [`02-etl.md`](02-etl.md).
 | `catalogo_productos.csv` | Un producto vendido | `product_id` | 6 |
 | `vendedores.csv` | Un vendedor con ventas | `seller_id` | 8 |
 | `entregas_retrasos.csv` | Un pedido | `order_id` | 10 |
+| `vendedores_dashboard.csv` | Un vendedor por año y estado del cliente | `(seller_id, anio, estado)` | 4 |
+| `categorias_dashboard.csv` | Una categoría por año y estado del cliente | `(categoria, anio, estado)` | 5 |
 
 ## Convenciones de los CSV
 
@@ -132,7 +134,43 @@ Hay que separar dos situaciones, porque no significan lo mismo:
 > `delivered` **y** tiene las dos fechas. `con_retraso = NULL` significa «no aplica» (no se cuenta
 > ni como retraso ni como puntual), según [`01-grano-kpis.md`](01-grano-kpis.md).
 
-## 5. Cómo consume el dashboard este contrato
+## 5. `vendedores_dashboard.csv`
+
+Agregado auxiliar del dashboard. Conserva el año de compra y el estado del **cliente** para que el
+ranking de vendedores responda a los filtros globales; no reemplaza `vendedores.csv`, cuyo grano
+sigue siendo una fila por vendedor.
+
+- **Grano:** una fila = un vendedor, año y estado del cliente. **Clave compuesta:**
+  `(seller_id, anio, estado)`.
+- **Filas esperadas:** grupos distintos de `seller_id`, año de compra y `customer_state` en las
+  líneas de `order_items`.
+
+| Columna | Tipo | ¿Nulo? | Descripción | Origen |
+| :--- | :--- | :--- | :--- | :--- |
+| `seller_id` | `string` | No (clave) | Identificador del vendedor. | `order_items.seller_id` |
+| `anio` | `int64` | No (clave) | Año de compra del pedido. | `YEAR(orders.order_purchase_timestamp)` |
+| `estado` | `string` | No (clave) | Estado brasileño del cliente, igual al filtro global. | `customers.customer_state` |
+| `ingresos` | `float64` | No (≥0) | Suma de `price` de los artículos (R$, sin flete). | `SUM(order_items.price)` |
+
+## 6. `categorias_dashboard.csv`
+
+Agregado auxiliar del dashboard. Conserva el año y el estado del cliente para que el ranking de
+categorías responda a los filtros. Los productos sin categoría se etiquetan como `Sin categoría`.
+
+- **Grano:** una fila = una categoría, año y estado del cliente. **Clave compuesta:**
+  `(categoria, anio, estado)`.
+- **Filas esperadas:** grupos distintos de categoría, año de compra y `customer_state` en las líneas
+  de `order_items`.
+
+| Columna | Tipo | ¿Nulo? | Descripción | Origen |
+| :--- | :--- | :--- | :--- | :--- |
+| `categoria` | `string` | No (clave) | Categoría traducida, nombre portugués o `Sin categoría`. | `products`, `categoria_traduccion` |
+| `anio` | `int64` | No (clave) | Año de compra del pedido. | `YEAR(orders.order_purchase_timestamp)` |
+| `estado` | `string` | No (clave) | Estado brasileño del cliente, igual al filtro global. | `customers.customer_state` |
+| `ingresos` | `float64` | No (≥0) | Suma de `price` de los artículos (R$, sin flete). | `SUM(order_items.price)` |
+| `unidades_vendidas` | `int64` | No (≥1) | Número de líneas de `order_items` en el grupo. | `COUNT(*)` |
+
+## 7. Cómo consume el dashboard este contrato
 
 - **Carga:** `pd.read_csv("output/<dataset>.csv")` dentro de `@st.cache_data`; parsear las
   columnas `date` con `pd.to_datetime(...)`. Si falta un CSV, mostrar el mensaje de
@@ -151,13 +189,13 @@ Hay que separar dos situaciones, porque no significan lo mismo:
 | Entregas con retraso (%) | media de `con_retraso` sobre las filas con `con_retraso` no nulo, × 100. |
 
 - **Filtros** (mínimo año y estado):
-  - **Año** → `fecha_compra.dt.year`.
-  - **Estado** → `estado`.
+  - **Año** → `fecha_compra.dt.year` en pedidos/clientes; `anio` en los agregados de vendedores y categorías.
+  - **Estado** → `estado` (estado del cliente) en todos los gráficos.
 - **Gráficos por eje:** clientes (`clientes_actividad`), geografía (`entregas_retrasos.estado` o
-  `vendedores.estado`), tiempo (`entregas_retrasos.fecha_compra`), vendedores/categorías
-  (`vendedores`, `catalogo_productos`).
+  `vendedores.estado`), tiempo (`entregas_retrasos.fecha_compra` y `fecha_entrega`), vendedores y
+  categorías (`vendedores_dashboard`, `categorias_dashboard`).
 
-## 6. Decisiones a confirmar en la revisión
+## 8. Decisiones a confirmar en la revisión
 
 Estas son las decisiones que el contrato asume; conviene validarlas en la PR:
 
@@ -174,7 +212,7 @@ Estas son las decisiones que el contrato asume; conviene validarlas en la PR:
 5. **`total_pagado` incluye flete** y `gasto_total` también; `ingresos` (producto y vendedor)
    **no**. No se comparan entre sí (ver [`01-grano-kpis.md`](01-grano-kpis.md)).
 
-## 7. Criterios de aceptación (issue #8)
+## 9. Criterios de aceptación (issue #8)
 
 - [x] Columna y tipo por dataset documentados en `specs/`.
 - [x] El contrato es suficiente para que el dashboard avance sin consultar MySQL.

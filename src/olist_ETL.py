@@ -100,6 +100,57 @@ DATASETS: dict[str, dict] = {
             "con_retraso",
         ],
     },
+    "vendedores_dashboard": {
+        "query": "vendedores_dashboard.sql",
+        "file": "vendedores_dashboard.csv",
+        "grain": ["seller_id", "anio", "estado"],
+        "count_query": (
+            "SELECT COUNT(*) FROM ("
+            "SELECT oi.seller_id, YEAR(o.order_purchase_timestamp) AS anio, "
+            "c.customer_state AS estado "
+            "FROM order_items AS oi "
+            "INNER JOIN orders AS o ON o.order_id = oi.order_id "
+            "INNER JOIN customers AS c ON c.customer_id = o.customer_id "
+            "GROUP BY oi.seller_id, YEAR(o.order_purchase_timestamp), c.customer_state"
+            ") AS recuento_vendedores"
+        ),
+        "amount_column": "ingresos",
+        "amount_query": (
+            "SELECT COALESCE(SUM(oi.price), 0) FROM order_items AS oi "
+            "INNER JOIN orders AS o ON o.order_id = oi.order_id "
+            "INNER JOIN customers AS c ON c.customer_id = o.customer_id"
+        ),
+        "columns": ["seller_id", "anio", "estado", "ingresos"],
+    },
+    "categorias_dashboard": {
+        "query": "categorias_dashboard.sql",
+        "file": "categorias_dashboard.csv",
+        "grain": ["categoria", "anio", "estado"],
+        "count_query": (
+            "SELECT COUNT(*) FROM ("
+            "SELECT COALESCE(ct.product_category_name_english, "
+            "p.product_category_name, 'Sin categoría') AS categoria, "
+            "YEAR(o.order_purchase_timestamp) AS anio, "
+            "c.customer_state AS estado "
+            "FROM order_items AS oi "
+            "INNER JOIN orders AS o ON o.order_id = oi.order_id "
+            "INNER JOIN customers AS c ON c.customer_id = o.customer_id "
+            "LEFT JOIN products AS p ON p.product_id = oi.product_id "
+            "LEFT JOIN categoria_traduccion AS ct "
+            "ON ct.product_category_name = p.product_category_name "
+            "GROUP BY COALESCE(ct.product_category_name_english, "
+            "p.product_category_name, 'Sin categoría'), "
+            "YEAR(o.order_purchase_timestamp), c.customer_state"
+            ") AS recuento_categorias"
+        ),
+        "amount_column": "ingresos",
+        "amount_query": (
+            "SELECT COALESCE(SUM(oi.price), 0) FROM order_items AS oi "
+            "INNER JOIN orders AS o ON o.order_id = oi.order_id "
+            "INNER JOIN customers AS c ON c.customer_id = o.customer_id"
+        ),
+        "columns": ["categoria", "anio", "estado", "ingresos", "unidades_vendidas"],
+    },
 }
 
 
@@ -114,7 +165,7 @@ def run_query(engine: Engine, name: str) -> pd.DataFrame:
     return pd.read_sql(text(query), engine)
 
 
-def validate_grain(name: str, df: pd.DataFrame, grain: str) -> None:
+def validate_grain(name: str, df: pd.DataFrame, grain: str | list[str]) -> None:
     """Valida la clave del grano: existe, no es nula y no se repite."""
     validaciones.validar_clave(df, grain, name)
 

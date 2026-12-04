@@ -14,6 +14,20 @@ DATASETS = {
     ),
     "catalogo_productos": ({"product_id": "string", "categoria": "string"}, ()),
     "vendedores": ({"seller_id": "string", "estado": "string", "ciudad": "string"}, ()),
+    "vendedores_dashboard": (
+        {"seller_id": "string", "anio": "int64", "estado": "string", "ingresos": "float64"},
+        (),
+    ),
+    "categorias_dashboard": (
+        {
+            "categoria": "string",
+            "anio": "int64",
+            "estado": "string",
+            "ingresos": "float64",
+            "unidades_vendidas": "int64",
+        },
+        (),
+    ),
     ORDERS: (
         {
             "order_id": "string",
@@ -73,6 +87,57 @@ def filter_rows(
     if state is not None:
         frame = frame.loc[frame["estado"].eq(state)]
     return frame
+
+
+def monthly_order_delivery_counts(orders: pd.DataFrame) -> pd.DataFrame:
+    """Cuenta compras por mes de compra y entregas por mes de entrega efectiva."""
+    columns = ["mes", "pedidos", "entregas"]
+    if orders.empty:
+        return pd.DataFrame(columns=columns)
+
+    monthly_orders = (
+        orders.assign(mes=orders["fecha_compra"].dt.to_period("M"))
+        .groupby("mes")
+        .size()
+    )
+    delivered = orders.loc[orders["order_status"].eq("delivered")].dropna(
+        subset=["fecha_entrega"]
+    )
+    monthly_deliveries = (
+        delivered.assign(mes=delivered["fecha_entrega"].dt.to_period("M"))
+        .groupby("mes")
+        .size()
+    )
+    periods = monthly_orders.index.union(monthly_deliveries.index)
+    if periods.empty:
+        return pd.DataFrame(columns=columns)
+    all_months = pd.period_range(periods.min(), periods.max(), freq="M")
+    return pd.DataFrame(
+        {
+            "mes": all_months.strftime("%Y-%m"),
+            "pedidos": monthly_orders.reindex(all_months, fill_value=0).to_numpy(),
+            "entregas": monthly_deliveries.reindex(all_months, fill_value=0).to_numpy(),
+        }
+    )
+
+
+def filter_sales_rows(
+    frame: pd.DataFrame, year: int | None, state: str | None
+) -> pd.DataFrame:
+    if year is not None:
+        frame = frame.loc[frame["anio"].eq(year)]
+    if state is not None:
+        frame = frame.loc[frame["estado"].eq(state)]
+    return frame
+
+
+def top_revenue(frame: pd.DataFrame, dimension: str, limit: int = 10) -> pd.Series:
+    return (
+        frame.groupby(dimension)["ingresos"]
+        .sum()
+        .sort_values(ascending=False, kind="stable")
+        .head(limit)
+    )
 
 
 def main() -> None:
@@ -146,6 +211,74 @@ def main() -> None:
             yaxis_tickformat=",.2f",
         )
         st.plotly_chart(figure)
+
+    st.subheader("Pedidos y entregas por mes")
+    st.caption(
+        "Los pedidos se agrupan por fecha de compra y las entregas por fecha efectiva. "
+        "El filtro de año selecciona pedidos por fecha de compra."
+    )
+    monthly_activity = monthly_order_delivery_counts(filtered_orders)
+    if monthly_activity.empty:
+        st.info("Sin datos para los filtros seleccionados.")
+    else:
+        figure = go.Figure()
+        figure.add_trace(
+            go.Scatter(
+                x=monthly_activity["mes"],
+                y=monthly_activity["pedidos"],
+                mode="lines+markers",
+                name="Pedidos",
+            )
+        )
+        figure.add_trace(
+            go.Scatter(
+                x=monthly_activity["mes"],
+                y=monthly_activity["entregas"],
+                mode="lines+markers",
+                name="Entregas",
+            )
+        )
+        figure.update_layout(
+            xaxis_title="Mes",
+            yaxis_title="Número de pedidos y entregas",
+            xaxis_type="category",
+        )
+        st.plotly_chart(figure, use_container_width=True)
+
+    sellers = filter_sales_rows(data["vendedores_dashboard"], year, state)
+    categories = filter_sales_rows(data["categorias_dashboard"], year, state)
+
+    st.subheader("Top 10 vendedores por ingresos")
+    st.caption("Ingresos por artículos, sin flete. El estado corresponde al cliente.")
+    top_sellers = top_revenue(sellers, "seller_id")
+    if top_sellers.empty:
+        st.info("Sin datos para los filtros seleccionados.")
+    else:
+        figure = go.Figure(go.Bar(x=top_sellers.index.tolist(), y=top_sellers.tolist()))
+        figure.update_layout(
+            xaxis_title="Vendedor",
+            yaxis_title="Ingresos (R$)",
+            yaxis_tickprefix="R$ ",
+            yaxis_tickformat=",.2f",
+        )
+        st.plotly_chart(figure, use_container_width=True)
+
+    st.subheader("Top 10 categorías por ingresos")
+    st.caption("Ingresos por artículos, sin flete. Las categorías nulas se muestran como «Sin categoría».")
+    top_categories = top_revenue(categories, "categoria")
+    if top_categories.empty:
+        st.info("Sin datos para los filtros seleccionados.")
+    else:
+        figure = go.Figure(
+            go.Bar(x=top_categories.index.tolist(), y=top_categories.tolist())
+        )
+        figure.update_layout(
+            xaxis_title="Categoría",
+            yaxis_title="Ingresos (R$)",
+            yaxis_tickprefix="R$ ",
+            yaxis_tickformat=",.2f",
+        )
+        st.plotly_chart(figure, use_container_width=True)
 
 
 if __name__ == "__main__":

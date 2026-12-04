@@ -6,6 +6,8 @@ validación rota y el detalle, para que el ETL se detenga con información útil
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import pandas as pd
 
 # Tolerancia acordada para reconciliar importes (BRL) en specs/01-grano-kpis.md.
@@ -19,18 +21,34 @@ def _importe(valor: float | int | None) -> float:
     return float(valor)
 
 
-def validar_clave(df: pd.DataFrame, clave: str, dataset: str) -> None:
-    """Comprueba que la clave del grano existe, no tiene nulos y no se repite."""
-    if clave not in df.columns:
+def validar_clave(
+    df: pd.DataFrame, clave: str | Sequence[str], dataset: str
+) -> None:
+    """Comprueba que la clave simple o compuesta existe, no es nula y no se repite."""
+    clave_simple = isinstance(clave, str)
+    columnas = [clave] if isinstance(clave, str) else list(clave)
+    etiqueta = " + ".join(columnas)
+    if not columnas:
+        raise ValueError(f"[{dataset}] La clave del grano no puede estar vacía.")
+    faltantes = [columna for columna in columnas if columna not in df.columns]
+    if faltantes:
+        if len(faltantes) == 1:
+            raise ValueError(
+                f"[{dataset}] La clave del grano '{faltantes[0]}' "
+                "no está en el resultado de la query."
+            )
         raise ValueError(
-            f"[{dataset}] La clave del grano '{clave}' no está en el resultado de la query."
+            f"[{dataset}] Faltan columnas de la clave del grano: {', '.join(faltantes)}."
         )
-    if bool(df[clave].isna().any()):
-        raise ValueError(f"[{dataset}] La clave del grano '{clave}' tiene valores nulos.")
-    duplicados = int(df[clave].duplicated().sum())
-    if duplicados:
+    if bool(df[columnas].isna().any(axis=1).any()):
         raise ValueError(
-            f"[{dataset}] La clave del grano '{clave}' tiene {duplicados} valores duplicados."
+            f"[{dataset}] La clave del grano '{etiqueta}' tiene valores nulos."
+        )
+    duplicados = int(df.duplicated(subset=columnas).sum())
+    if duplicados:
+        detalle = "valores duplicados" if clave_simple else "combinaciones duplicadas"
+        raise ValueError(
+            f"[{dataset}] La clave del grano '{etiqueta}' tiene {duplicados} {detalle}."
         )
 
 

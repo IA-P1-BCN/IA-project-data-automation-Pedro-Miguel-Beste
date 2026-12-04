@@ -129,12 +129,13 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 - [x] Cargar los CSV con pandas (`@st.cache_data`). — _@BesteOzaydin_
 - [x] KPIs principales con `st.metric`. — _@BesteOzaydin_
-- [ ] Los 4 gráficos con Plotly.
+- [x] Los 4 gráficos con Plotly. — _@mmatesanzg23_
   - [x] Distribución de pedidos por cliente con filtros de año y estado. — _@BesteOzaydin_
   - [x] Facturación por estado del cliente con filtros de año y estado. — _@BesteOzaydin_
-- [ ] Filtros interactivos en la barra lateral (#26). Los filtros de año y estado ya se aplican
-  a los KPIs en #21. Queda verificar su efecto en todos los gráficos.
-- [ ] Documentar cómo ejecutarlo (`dashboard/README.md`).
+  - [x] Evolución mensual de pedidos y entregas con filtros de año y estado (issue #24). — _@mmatesanzg23_
+  - [x] Rankings de vendedores y categorías por ingresos, filtrados por año y estado del cliente (issue #25). — _@mmatesanzg23_
+- [x] Filtros interactivos en la barra lateral (#26): afectan a KPIs y gráficos. — _@mmatesanzg23_
+- [x] Documentar cómo ejecutarlo (`dashboard/README.md`). — _@mmatesanzg23_
 
 ### 🌟 Extras (opcionales)
 
@@ -173,3 +174,6 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-03 | Consulta `queries/vendedores.sql` a grano `seller_id`, con reseñas agregadas por pedido antes de promediar (issue #17) | _@mmatesanzg23_ |
 | 2026-12-03 | Consulta `queries/entregas_retrasos.sql` a grano `order_id`, con pagos agregados y retraso en días naturales (issue #18) | _@mmatesanzg23_ |
 | 2026-12-04 | Validaciones reutilizables de grano en el ETL: clave no nula/única, recuento esperado y facturación coherente con tolerancia 0,01 BRL (issue #12) | _@PDguezPgr_ |
+| 2026-12-04 | Gráfico temporal mensual de pedidos por fecha de compra y entregas por fecha efectiva, con filtros de año y estado (issue #24) | _@mmatesanzg23_ |
+| 2026-12-04 | Rankings filtrables de vendedores y categorías por ingresos, con agregados auxiliares del dashboard (issue #25) | _@mmatesanzg23_ |
+| 2026-12-04 | Filtros de año y estado aplicados a todos los gráficos del dashboard (issue #26) | _@mmatesanzg23_ |

@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -57,6 +58,50 @@ def load_csv(path: Path, modified_ns: int, size: int) -> pd.DataFrame:
 def format_brl(amount: float) -> str:
     integer_part, decimal_part = f"{amount:,.2f}".split(".")
     return f"R$ {integer_part.replace(',', '.')},{decimal_part}"
+
+
+def revenue_map(revenue_by_state: pd.Series) -> go.Figure:
+    boundaries_path = Path(__file__).with_name("data") / "brasil-uf.geojson"
+    boundaries = json.loads(boundaries_path.read_text(encoding="utf-8"))
+    names = {
+        feature["properties"]["uf"]: feature["properties"]["nombre"]
+        for feature in boundaries["features"]
+    }
+    revenue_by_state = revenue_by_state.loc[revenue_by_state.index.isin(names)]
+    figure = go.Figure()
+    figure.add_choropleth(
+        geojson=boundaries,
+        featureidkey="properties.uf",
+        locations=list(names),
+        z=[0] * len(names),
+        zmin=0,
+        zmax=1,
+        colorscale=[[0, "#CBD5E1"], [1, "#CBD5E1"]],
+        marker_line_color="#475569",
+        showscale=False,
+        hoverinfo="skip",
+    )
+    figure.add_choropleth(
+        geojson=boundaries,
+        featureidkey="properties.uf",
+        locations=revenue_by_state.index.tolist(),
+        z=revenue_by_state.tolist(),
+        zmin=0,
+        colorscale="Blues",
+        marker_line_color="#475569",
+        text=[names[state] for state in revenue_by_state.index],
+        customdata=[format_brl(amount) for amount in revenue_by_state],
+        hovertemplate="<b>%{text} (%{location})</b><br>%{customdata}<extra></extra>",
+        colorbar=dict(title="Facturación (R$)", tickprefix="R$ ", tickformat=",.0f"),
+    )
+    figure.update_geos(fitbounds="geojson", visible=False, projection_type="mercator")
+    figure.update_layout(
+        separators=",.",
+        margin=dict(l=0, r=0, t=0, b=0),
+        height=440,
+        hoverlabel=dict(bgcolor="#FFFFFF", font_color="#172B4D", font_size=15),
+    )
+    return figure
 
 
 def show_metrics(filtered_orders: pd.DataFrame, orders_csv_empty: bool) -> None:
@@ -211,6 +256,16 @@ def main() -> None:
             yaxis_tickformat=",.2f",
         )
         st.plotly_chart(figure)
+
+    st.subheader("Mapa de facturación de Brasil")
+    st.caption(
+        "Pasa el cursor sobre un estado coloreado para ver su nombre y su facturación. "
+        "Los estados sin datos para la selección aparecen en gris."
+    )
+    if revenue_by_state.empty:
+        st.info("Sin datos para los filtros seleccionados.")
+    else:
+        st.plotly_chart(revenue_map(revenue_by_state))
 
     st.subheader("Pedidos y entregas por mes")
     st.caption(

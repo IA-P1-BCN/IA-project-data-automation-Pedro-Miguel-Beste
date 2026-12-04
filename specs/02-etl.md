@@ -87,7 +87,10 @@ La reconciliación de importes admite una tolerancia de **0,01 BRL**.
 ## 7. Manejo de errores y mensajes
 
 - Cada paso informa su progreso y su resultado (filas generadas).
+- `run_etl()` acepta un callback `on_progress`; `main.py` lo conecta a la salida estándar e
+  informa del dataset, las filas y el fichero generado.
 - Errores de conexión, SQL o validación → mensaje legible y `exit code` distinto de 0.
+- Los errores se escriben en `stderr` con el prefijo `Error en el ETL:`.
 - No se silencian excepciones.
 
 ## Criterios de aceptación

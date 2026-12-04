@@ -105,3 +105,27 @@ def test_export_dashboard_sellers_sorts_by_composite_grain(tmp_path):
         {"seller_id": "s1", "anio": 2018, "estado": "SP"},
         {"seller_id": "s2", "anio": 2017, "estado": "RJ"},
     ]
+
+def test_run_etl_informa_del_progreso(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        olist_ETL,
+        "DATASETS",
+        {"clientes_actividad": olist_ETL.DATASETS["clientes_actividad"]},
+    )
+    df = pd.DataFrame({"customer_unique_id": ["a"], "gasto_total": [1.0]})
+    monkeypatch.setattr(olist_ETL, "run_query", lambda engine, name: df)
+    monkeypatch.setattr(olist_ETL, "fetch_scalar", lambda engine, query: 1)
+    monkeypatch.setattr(
+        olist_ETL,
+        "export_dataset",
+        lambda data, name, output_dir: tmp_path / "clientes_actividad.csv",
+    )
+
+    mensajes: list[str] = []
+    resultados = olist_ETL.run_etl(
+        engine=object(), output_dir=tmp_path, on_progress=mensajes.append
+    )
+
+    assert len(resultados) == 1
+    assert mensajes[0] == "[1/1] clientes_actividad: extrayendo y validando..."
+    assert mensajes[-1] == "[1/1] clientes_actividad: 1 filas -> clientes_actividad.csv"

@@ -1,5 +1,6 @@
 """ETL de Olist: extrae, valida, transforma y exporta los datasets a CSV."""
 
+from collections.abc import Callable
 from pathlib import Path
 
 import pandas as pd
@@ -22,6 +23,8 @@ DATE_COLUMNS = frozenset(
 )
 
 BOOLEAN_COLUMNS = frozenset({"con_retraso"})
+
+ProgressCallback = Callable[[str], None]
 
 DATASETS: dict[str, dict] = {
     "clientes_actividad": {
@@ -232,14 +235,24 @@ def export_dataset(df: pd.DataFrame, dataset: str, output_dir: Path = OUTPUT_DIR
     return path
 
 
-def run_etl(engine: Engine | None = None, output_dir: Path = OUTPUT_DIR) -> list[dict]:
-    """Ejecuta el flujo ETL completo: extrae, valida, transforma y exporta cada dataset."""
+def run_etl(
+    engine: Engine | None = None,
+    output_dir: Path = OUTPUT_DIR,
+    on_progress: ProgressCallback | None = None,
+) -> list[dict]:
+    """Ejecuta el flujo ETL completo: extrae, valida, transforma y exporta cada dataset.
+
+    ``on_progress`` permite informar del avance (dataset, filas y fichero generado).
+    """
     owns_engine = engine is None
     if engine is None:
         engine = config.get_engine()
     results: list[dict] = []
+    total = len(DATASETS)
     try:
-        for name, spec in DATASETS.items():
+        for index, (name, spec) in enumerate(DATASETS.items(), start=1):
+            if on_progress:
+                on_progress(f"[{index}/{total}] {name}: extrayendo y validando...")
             df = run_query(engine, name)
             validate_grain(name, df, spec["grain"])
             validaciones.validar_recuento(
@@ -260,6 +273,10 @@ def run_etl(engine: Engine | None = None, output_dir: Path = OUTPUT_DIR) -> list
                     "path": str(path),
                 }
             )
+            if on_progress:
+                on_progress(
+                    f"[{index}/{total}] {name}: {int(len(df))} filas -> {path.name}"
+                )
     finally:
         if owns_engine:
             engine.dispose()

@@ -7,6 +7,15 @@ import streamlit as st
 OUTPUT_DIR = Path(__file__).resolve().parents[1] / "output"
 CUSTOMERS = "clientes_actividad"
 ORDERS = "entregas_retrasos"
+TABLE_DATASETS = {
+    "Pedidos": ORDERS,
+    "Clientes": CUSTOMERS,
+    "Productos": "catalogo_productos",
+    "Vendedores": "vendedores",
+    "Ranking de vendedores": "vendedores_dashboard",
+    "Ranking de categorías": "categorias_dashboard",
+}
+UNFILTERED_TABLES = frozenset({"catalogo_productos", "vendedores"})
 DATASETS = {
     CUSTOMERS: (
         {"customer_unique_id": "string", "estado": "string", "ciudad": "string"},
@@ -138,6 +147,47 @@ def top_revenue(frame: pd.DataFrame, dimension: str, limit: int = 10) -> pd.Seri
         .sort_values(ascending=False, kind="stable")
         .head(limit)
     )
+
+
+def table_rows(
+    dataset: str,
+    data: dict[str, pd.DataFrame],
+    year: int | None,
+    state: str | None,
+) -> pd.DataFrame:
+    frame = data[dataset]
+    if dataset == ORDERS:
+        return filter_rows(frame, "fecha_compra", year, state)
+    if dataset == CUSTOMERS:
+        return filter_rows(frame, "ultima_compra", year, state)
+    if dataset in {"vendedores_dashboard", "categorias_dashboard"}:
+        return filter_sales_rows(frame, year, state)
+    return frame
+
+
+def table_filter_note(dataset: str) -> str:
+    if dataset == CUSTOMERS:
+        return (
+            "Año y estado seleccionan clientes por su última compra; "
+            "las métricas mostradas corresponden a su histórico."
+        )
+    if dataset in UNFILTERED_TABLES:
+        return (
+            "Este dataset está agregado para todo el período y no contiene año ni estado del cliente; "
+            "los filtros globales no aplican."
+        )
+    return "La tabla refleja los filtros globales de año y estado del cliente."
+
+
+def table_csv_bytes(frame: pd.DataFrame) -> bytes:
+    export = frame.copy()
+    if "con_retraso" in export.columns:
+        export["con_retraso"] = export["con_retraso"].astype("Int64")
+    return export.to_csv(
+        index=False,
+        date_format="%Y-%m-%d",
+        lineterminator="\n",
+    ).encode("utf-8")
 
 
 def main() -> None:
@@ -279,6 +329,25 @@ def main() -> None:
             yaxis_tickformat=",.2f",
         )
         st.plotly_chart(figure, use_container_width=True)
+
+    st.subheader("Tabla de datos")
+    selected_label = st.selectbox("Dataset", list(TABLE_DATASETS))
+    selected_dataset = TABLE_DATASETS[selected_label]
+    table = table_rows(selected_dataset, data, year, state)
+    st.caption(table_filter_note(selected_dataset))
+    row_count = f"{len(table):,}".replace(",", ".")
+    st.caption(f"{row_count} filas. Haz clic en una cabecera para ordenar.")
+    if table.empty:
+        st.info("Sin filas para mostrar con esta selección.")
+    else:
+        st.dataframe(table, hide_index=True, use_container_width=True)
+    st.download_button(
+        "Descargar tabla en CSV",
+        data=table_csv_bytes(table),
+        file_name=f"{selected_dataset}_tabla.csv",
+        mime="text/csv",
+        disabled=table.empty,
+    )
 
 
 if __name__ == "__main__":

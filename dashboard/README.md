@@ -29,6 +29,23 @@ streamlit run dashboard/app.py
 
 Abre la dirección que indique Streamlit, normalmente `http://localhost:8501`.
 
+## Guía de uso
+
+Flujo típico para analizar el negocio con este dashboard:
+
+1. **Generar los CSV:** desde la raíz del repositorio, ejecutar `python main.py`. Requiere la
+   base de datos MySQL operativa y las credenciales en `.env`.
+2. **Arrancar el dashboard:** `streamlit run dashboard/app.py` y abrir la dirección que indique
+   Streamlit (normalmente `http://localhost:8501`).
+3. **Explorar los KPIs y gráficos:** los cuatro KPIs se muestran arriba; los cuatro gráficos cubren
+   los ejes de clientes, geografía, tiempo y vendedores/categorías.
+4. **Aplicar filtros:** usar la barra lateral (año y estado). El año filtra por fecha de compra y
+   el estado por el cliente; los rankings usan los agregados por año y estado.
+5. **Interpretar:** el gráfico temporal distingue pedidos (por compra) de entregas (por entrega);
+   los rankings suman ingresos por artículo sin flete.
+
+Si el dashboard indica que faltan CSV, ejecutar `python main.py` para generarlos.
+
 ## Datos necesarios
 
 El dashboard espera `clientes_actividad.csv`, `catalogo_productos.csv`,

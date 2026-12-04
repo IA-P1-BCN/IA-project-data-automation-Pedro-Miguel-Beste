@@ -139,7 +139,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 ### 🌟 Extras (opcionales)
 
-- [ ] Tabla resumen ordenable y descargable.
+- [x] Tabla de datos ordenable y descargable con selector de los seis CSV. — _@mmatesanzg23_
 - [ ] Mapa de Brasil con la facturación por estado.
 - [ ] Botón para re-ejecutar el ETL desde el dashboard.
 
@@ -178,3 +178,4 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-04 | Gráfico temporal mensual de pedidos por fecha de compra y entregas por fecha efectiva, con filtros de año y estado (issue #24) | _@mmatesanzg23_ |
 | 2026-12-04 | Rankings filtrables de vendedores y categorías por ingresos, con agregados auxiliares del dashboard (issue #25) | _@mmatesanzg23_ |
 | 2026-12-04 | Filtros de año y estado aplicados a todos los gráficos del dashboard (issue #26) | _@mmatesanzg23_ |
+| 2026-12-04 | Tabla seleccionable, ordenable y descargable para los seis CSV con filtros aplicables (issue #34) | _@mmatesanzg23_ |

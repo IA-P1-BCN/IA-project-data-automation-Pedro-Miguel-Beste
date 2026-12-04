@@ -123,7 +123,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 - [ ] Escribir las 4 consultas SQL en `queries/` respetando el grano.
 - [x] Implementar las **validaciones de grano** en cada ejecución. — _@PDguezPgr_
 - [ ] Exportar los CSV a `output/`.
-- [ ] `main.py` con manejo de errores y mensajes claros.
+- [x] `main.py` con manejo de errores y mensajes claros. — _@PDguezPgr_
 
 ### Dashboard
 
@@ -173,3 +173,4 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-03 | Consulta `queries/vendedores.sql` a grano `seller_id`, con reseñas agregadas por pedido antes de promediar (issue #17) | _@mmatesanzg23_ |
 | 2026-12-03 | Consulta `queries/entregas_retrasos.sql` a grano `order_id`, con pagos agregados y retraso en días naturales (issue #18) | _@mmatesanzg23_ |
 | 2026-12-04 | Validaciones reutilizables de grano en el ETL: clave no nula/única, recuento esperado y facturación coherente con tolerancia 0,01 BRL (issue #12) | _@PDguezPgr_ |
+| 2026-12-04 | `main.py`: orquestación con mensajes de progreso por dataset, resumen final y errores en `stderr` con exit code 1 (issue #13) | _@PDguezPgr_ |

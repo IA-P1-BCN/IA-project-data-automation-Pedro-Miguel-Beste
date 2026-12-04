@@ -3,7 +3,7 @@
 Documento **oficial y vivo** de seguimiento de tareas del proyecto. Debe reflejar siempre el
 estado real: se actualiza **después de completar cada tarea con éxito**.
 
-**Última actualización:** 2026-12-03
+**Última actualización:** 2026-12-04
 
 ## Convenciones de este documento
 
@@ -121,7 +121,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 - [ ] Implementar la conexión a la base de datos (`src/config.py` + `src/olist_ETL.py`).
 - [ ] Escribir las 4 consultas SQL en `queries/` respetando el grano.
-- [ ] Implementar las **validaciones de grano** en cada ejecución.
+- [x] Implementar las **validaciones de grano** en cada ejecución. — _@PDguezPgr_
 - [ ] Exportar los CSV a `output/`.
 - [ ] `main.py` con manejo de errores y mensajes claros.
 
@@ -172,3 +172,4 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-03 | Consulta `queries/catalogo_productos.sql` a grano `product_id`, con ingresos sin flete y categoría traducida (issue #16) | _@mmatesanzg23_ |
 | 2026-12-03 | Consulta `queries/vendedores.sql` a grano `seller_id`, con reseñas agregadas por pedido antes de promediar (issue #17) | _@mmatesanzg23_ |
 | 2026-12-03 | Consulta `queries/entregas_retrasos.sql` a grano `order_id`, con pagos agregados y retraso en días naturales (issue #18) | _@mmatesanzg23_ |
+| 2026-12-04 | Validaciones reutilizables de grano en el ETL: clave no nula/única, recuento esperado y facturación coherente con tolerancia 0,01 BRL (issue #12) | _@PDguezPgr_ |

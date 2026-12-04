@@ -123,6 +123,29 @@ def main() -> None:
             yaxis_title="N.º de clientes",
         )
         st.plotly_chart(figure)
+    st.subheader("Facturación por estado" if state is None else f"Facturación en {state}")
+    st.caption("El total de las barras puede ser menor que el KPI si hay pedidos sin estado.")
+    paid_orders = filtered_orders.loc[filtered_orders["order_status"].eq("delivered")]
+    revenue_by_state = (
+        paid_orders.dropna(subset=["estado", "total_pagado"])
+        .groupby("estado")["total_pagado"]
+        .sum()
+        .sort_values(ascending=False, kind="stable")
+    )
+    if revenue_by_state.empty:
+        st.info("Sin datos para los filtros seleccionados.")
+    else:
+        figure = go.Figure(
+            go.Bar(x=revenue_by_state.index.tolist(), y=revenue_by_state.tolist())
+        )
+        figure.update_layout(
+            separators=",.",
+            xaxis_title="Estado del cliente",
+            yaxis_title="Facturación (R$)",
+            yaxis_tickprefix="R$ ",
+            yaxis_tickformat=",.2f",
+        )
+        st.plotly_chart(figure)
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@ SELECT
     vp.ingresos / NULLIF(vp.unidades_vendidas, 0) AS precio_medio,
     vp.pedidos
 FROM ventas_producto AS vp
-INNER JOIN products AS p
+LEFT JOIN products AS p
     ON p.product_id = vp.product_id
 LEFT JOIN categoria_traduccion AS ct
     ON ct.product_category_name = p.product_category_name

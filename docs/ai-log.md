@@ -129,9 +129,11 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 - [x] Cargar los CSV con pandas (`@st.cache_data`). — _@BesteOzaydin_
 - [x] KPIs principales con `st.metric`. — _@BesteOzaydin_
-- [ ] Los 4 gráficos con Plotly.
+- [x] Los 4 gráficos con Plotly.
   - [x] Distribución de pedidos por cliente con filtros de año y estado. — _@BesteOzaydin_
   - [x] Facturación por estado del cliente con filtros de año y estado. — _@BesteOzaydin_
+  - [x] Evolución temporal de pedidos, facturación y tiempos de entrega (issue #24). — _@PDguezPgr_
+  - [x] Top vendedores y categorías por ingresos (issue #25). — _@PDguezPgr_
 - [ ] Filtros interactivos en la barra lateral (#26). Los filtros de año y estado ya se aplican
   a los KPIs en #21. Queda verificar su efecto en todos los gráficos.
 - [ ] Documentar cómo ejecutarlo (`dashboard/README.md`).
@@ -172,4 +174,5 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-03 | Consulta `queries/catalogo_productos.sql` a grano `product_id`, con ingresos sin flete y categoría traducida (issue #16) | _@mmatesanzg23_ |
 | 2026-12-03 | Consulta `queries/vendedores.sql` a grano `seller_id`, con reseñas agregadas por pedido antes de promediar (issue #17) | _@mmatesanzg23_ |
 | 2026-12-03 | Consulta `queries/entregas_retrasos.sql` a grano `order_id`, con pagos agregados y retraso en días naturales (issue #18) | _@mmatesanzg23_ |
+| 2026-12-04 | Gráficos del dashboard: evolución temporal (pedidos, facturación y días de entrega) y top de vendedores/categorías por ingresos (issues #24 y #25) | _@PDguezPgr_ |
 | 2026-12-04 | Validaciones reutilizables de grano en el ETL: clave no nula/única, recuento esperado y facturación coherente con tolerancia 0,01 BRL (issue #12) | _@PDguezPgr_ |

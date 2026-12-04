@@ -31,6 +31,14 @@ Usar **Plotly**. Cubrir los 4 ejes:
 | Tiempo | Evolución temporal de pedidos/pagos/tiempos de entrega. |
 | Vendedores/categorías | Top vendedores y/o categorías por ingresos o volumen. |
 
+Implementados los cuatro ejes en `dashboard/app.py`:
+
+- **Tiempo:** evolución mensual (por `fecha_compra`) del número de pedidos y de la facturación
+  entregada, más los días medios de entrega.
+- **Vendedores/categorías:** top 10 por ingresos. El filtro de **estado** afecta a los vendedores;
+  el de **año** no aplica a estos dos CSV porque el contrato no incluye fechas. Las categorías se
+  agregan sobre el total.
+
 ## Filtros interactivos (mínimo 2)
 
 En la barra lateral (`st.sidebar`). Propuesta: **año** y **estado**. Los filtros deben afectar a
@@ -50,7 +58,7 @@ KPIs y gráficos de forma coherente.
 ## Criterios de aceptación
 
 - [ ] ≥4 KPIs visibles arriba con `st.metric`.
-- [ ] ≥4 gráficos Plotly que cubren los 4 ejes.
+- [x] ≥4 gráficos Plotly que cubren los 4 ejes.
 - [ ] ≥2 filtros interactivos (p. ej. año y estado).
 - [ ] Carga de CSV con `@st.cache_data`.
 - [ ] Mensaje claro si faltan los CSV.

@@ -3,10 +3,13 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from plotly.subplots import make_subplots
 
 OUTPUT_DIR = Path(__file__).resolve().parents[1] / "output"
 CUSTOMERS = "clientes_actividad"
 ORDERS = "entregas_retrasos"
+PRODUCTS = "catalogo_productos"
+SELLERS = "vendedores"
 DATASETS = {
     CUSTOMERS: (
         {"customer_unique_id": "string", "estado": "string", "ciudad": "string"},
@@ -73,6 +76,166 @@ def filter_rows(
     if state is not None:
         frame = frame.loc[frame["estado"].eq(state)]
     return frame
+
+
+def monthly_evolution(orders: pd.DataFrame) -> pd.DataFrame:
+    """Agrupa los pedidos por mes de compra para el gráfico temporal."""
+    columns = ["mes", "pedidos", "facturacion", "dias_entrega_medio"]
+    frame = orders.dropna(subset=["fecha_compra"]).copy()
+    if frame.empty:
+        return pd.DataFrame(columns=columns)
+    frame["mes"] = frame["fecha_compra"].dt.to_period("M").dt.to_timestamp()
+    pedidos = frame.groupby("mes")["order_id"].nunique()
+    delivered = frame.loc[frame["order_status"].eq("delivered")]
+    facturacion = delivered.groupby("mes")["total_pagado"].sum()
+    dias = frame.groupby("mes")["dias_entrega"].mean()
+    serie = pd.DataFrame(
+        {"pedidos": pedidos, "facturacion": facturacion, "dias_entrega_medio": dias}
+    )
+    serie["facturacion"] = serie["facturacion"].fillna(0.0)
+    return serie.reset_index().sort_values("mes", kind="stable").reset_index(drop=True)
+
+
+def top_sellers(
+    sellers: pd.DataFrame, limit: int = 10, state: str | None = None
+) -> pd.DataFrame:
+    """Devuelve los vendedores con más ingresos, filtrables por estado."""
+    frame = sellers
+    if state is not None:
+        frame = frame.loc[frame["estado"].eq(state)]
+    frame = frame.dropna(subset=["seller_id", "ingresos"])
+    return (
+        frame.sort_values("ingresos", ascending=False, kind="stable")
+        .head(limit)
+        .reset_index(drop=True)
+    )
+
+
+def category_revenue(products: pd.DataFrame, limit: int = 10) -> pd.DataFrame:
+    """Suma los ingresos por categoría y devuelve las de mayor facturación."""
+    frame = products.dropna(subset=["categoria", "ingresos"])
+    grouped = (
+        frame.groupby("categoria")["ingresos"]
+        .sum()
+        .sort_values(ascending=False, kind="stable")
+        .head(limit)
+    )
+    return grouped.reset_index()
+
+
+def show_time_chart(orders: pd.DataFrame) -> None:
+    """Dibuja la evolución mensual de pedidos, facturación y tiempos de entrega."""
+    st.subheader("Evolución temporal")
+    st.caption("Pedidos, facturación entregada y días medios de entrega por mes de compra.")
+    serie = monthly_evolution(orders)
+    if serie.empty:
+        st.info("Sin datos para los filtros seleccionados.")
+        return
+    figure = make_subplots(
+        rows=2,
+        cols=1,
+        shared_xaxes=True,
+        vertical_spacing=0.14,
+        subplot_titles=("Pedidos y facturación entregada", "Días medios de entrega"),
+        specs=[[{"secondary_y": True}], [{}]],
+    )
+    figure.add_trace(
+        go.Bar(x=serie["mes"], y=serie["pedidos"], name="Pedidos"),
+        row=1,
+        col=1,
+        secondary_y=False,
+    )
+    figure.add_trace(
+        go.Scatter(
+            x=serie["mes"],
+            y=serie["facturacion"],
+            mode="lines+markers",
+            name="Facturación entregada",
+        ),
+        row=1,
+        col=1,
+        secondary_y=True,
+    )
+    figure.add_trace(
+        go.Scatter(
+            x=serie["mes"],
+            y=serie["dias_entrega_medio"],
+            mode="lines+markers",
+            name="Días medios de entrega",
+        ),
+        row=2,
+        col=1,
+    )
+    figure.update_layout(separators=",.", legend_title_text="Serie")
+    figure.update_yaxes(title_text="Pedidos", row=1, col=1, secondary_y=False)
+    figure.update_yaxes(
+        title_text="Facturación (R$)",
+        tickprefix="R$ ",
+        tickformat=",.2f",
+        row=1,
+        col=1,
+        secondary_y=True,
+    )
+    figure.update_yaxes(title_text="Días", row=2, col=1)
+    st.plotly_chart(figure)
+
+
+def show_sellers_categories(
+    sellers: pd.DataFrame, products: pd.DataFrame, state: str | None
+) -> None:
+    """Dibuja el top de vendedores y de categorías por ingresos."""
+    st.subheader("Top vendedores y categorías")
+    st.caption(
+        "El estado filtra los vendedores; el año no se aplica porque estos CSV no tienen "
+        "fecha. Las categorías se calculan sobre el total."
+    )
+    seller_frame = top_sellers(sellers, state=state)
+    category_frame = category_revenue(products)
+    left, right = st.columns(2)
+    with left:
+        st.markdown("**Vendedores por ingresos**")
+        if seller_frame.empty:
+            st.info("Sin datos para los filtros seleccionados.")
+        else:
+            ranking = seller_frame.iloc[::-1]
+            figure = go.Figure(
+                go.Bar(
+                    x=ranking["ingresos"],
+                    y=ranking["seller_id"],
+                    orientation="h",
+                    name="Ingresos",
+                )
+            )
+            figure.update_layout(
+                separators=",.",
+                xaxis_title="Ingresos (R$)",
+                yaxis_title="Vendedor",
+                xaxis_tickprefix="R$ ",
+                xaxis_tickformat=",.2f",
+            )
+            st.plotly_chart(figure)
+    with right:
+        st.markdown("**Categorías por ingresos**")
+        if category_frame.empty:
+            st.info("Sin datos para los filtros seleccionados.")
+        else:
+            ranking = category_frame.iloc[::-1]
+            figure = go.Figure(
+                go.Bar(
+                    x=ranking["ingresos"],
+                    y=ranking["categoria"],
+                    orientation="h",
+                    name="Ingresos",
+                )
+            )
+            figure.update_layout(
+                separators=",.",
+                xaxis_title="Ingresos (R$)",
+                yaxis_title="Categoría",
+                xaxis_tickprefix="R$ ",
+                xaxis_tickformat=",.2f",
+            )
+            st.plotly_chart(figure)
 
 
 def main() -> None:
@@ -146,6 +309,8 @@ def main() -> None:
             yaxis_tickformat=",.2f",
         )
         st.plotly_chart(figure)
+    show_time_chart(filtered_orders)
+    show_sellers_categories(data[SELLERS], data[PRODUCTS], state)
 
 
 if __name__ == "__main__":

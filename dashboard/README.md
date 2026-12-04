@@ -23,6 +23,14 @@ streamlit run dashboard/app.py
 
 Abre la dirección que indique Streamlit, normalmente `http://localhost:8501`.
 
+## Qué muestra
+
+- **KPIs:** facturación total, pedidos realizados, ticket medio y % de entregas con retraso.
+- **Gráficos:** pedidos por cliente, facturación por estado, evolución temporal (pedidos,
+  facturación y días de entrega por mes) y top de vendedores/categorías por ingresos.
+- **Filtros:** año de compra y estado del cliente en la barra lateral. El año no afecta a
+  vendedores ni categorías porque sus CSV no incluyen fechas; el estado sí filtra los vendedores.
+
 ## Datos necesarios
 
 El dashboard espera `clientes_actividad.csv`, `catalogo_productos.csv`,

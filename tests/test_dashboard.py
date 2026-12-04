@@ -5,6 +5,17 @@ import pandas as pd
 from dashboard import app
 
 
+def test_revenue_map_aligns_filtered_amounts_with_brazilian_states():
+    figure = app.revenue_map(pd.Series({"SP": 250.50, "RJ": 0.0}))
+    background, revenue = figure.data
+
+    assert len(set(background.locations)) == 27
+    assert set(revenue.locations) <= set(background.locations)
+    assert dict(zip(revenue.locations, revenue.z, strict=True)) == {"SP": 250.50, "RJ": 0.0}
+    assert revenue.featureidkey == "properties.uf"
+    assert list(revenue.text) == ["São Paulo", "Rio de Janeiro"]
+
+
 def test_monthly_order_delivery_counts_uses_purchase_and_delivery_dates():
     orders = pd.DataFrame(
         {

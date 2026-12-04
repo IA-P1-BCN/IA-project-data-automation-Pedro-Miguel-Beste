@@ -39,8 +39,11 @@ KPIs y gráficos de forma coherente.
 ## Extras (opcionales)
 
 - [ ] Tabla resumen ordenable y descargable.
-- [ ] Mapa de Brasil con facturación por estado.
+- [x] Mapa de Brasil con facturación por estado.
 - [ ] Botón para re-ejecutar el ETL desde el dashboard.
+
+El mapa usa la misma facturación y los mismos filtros que el gráfico de barras por estado.
+Las unidades federativas sin datos para la selección aparecen en gris.
 
 ## Documentación
 

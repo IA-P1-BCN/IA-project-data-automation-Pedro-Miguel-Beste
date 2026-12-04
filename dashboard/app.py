@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 OUTPUT_DIR = Path(__file__).resolve().parents[1] / "output"
@@ -99,11 +100,29 @@ def main() -> None:
     year = st.sidebar.selectbox(
         "Año", [None, *years], format_func=lambda value: "Todos" if value is None else str(value)
     )
+    st.sidebar.caption(
+        "El año corresponde a la fecha de compra del pedido. "
+        "En el gráfico de clientes se usa su última compra."
+    )
     state = st.sidebar.selectbox(
         "Estado", [None, *states], format_func=lambda value: "Todos" if value is None else value
     )
     filtered_orders = filter_rows(orders, "fecha_compra", year, state)
     show_metrics(filtered_orders, orders_csv_empty=orders.empty)
+    customers = filter_rows(data[CUSTOMERS], "ultima_compra", year, state)
+    st.subheader("Pedidos por cliente")
+    st.caption("El año y el estado del cliente corresponden a su pedido más reciente.")
+    if customers.empty:
+        st.info("Sin datos para los filtros seleccionados.")
+    else:
+        distribution = customers["pedidos"].value_counts().sort_index()
+        figure = go.Figure(go.Bar(x=distribution.index.tolist(), y=distribution.tolist()))
+        figure.update_layout(
+            xaxis_type="category",
+            xaxis_title="N.º de pedidos del cliente",
+            yaxis_title="N.º de clientes",
+        )
+        st.plotly_chart(figure)
 
 
 if __name__ == "__main__":

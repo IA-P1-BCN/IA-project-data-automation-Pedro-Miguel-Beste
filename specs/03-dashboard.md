@@ -28,8 +28,8 @@ Usar **Plotly**. Cubrir los 4 ejes:
 | :--- | :--- |
 | Clientes | Distribución del total histórico de pedidos por cliente. El año y el estado seleccionan clientes por su pedido más reciente. |
 | Geografía | Facturación por estado del cliente en Brasil (barras). Suma de pagos de pedidos entregados, con flete. Los pedidos sin estado quedan fuera del gráfico. |
-| Tiempo | Evolución temporal de pedidos/pagos/tiempos de entrega. |
-| Vendedores/categorías | Top vendedores y/o categorías por ingresos o volumen. |
+| Tiempo | Serie mensual de pedidos por `fecha_compra` y entregas realizadas por `fecha_entrega`. El año filtra por fecha de compra y el estado por estado del cliente. |
+| Vendedores/categorías | Top 10 vendedores y top 10 categorías por ingresos, filtrados por año y estado del cliente desde sus agregados de dashboard. |
 
 ## Filtros interactivos (mínimo 2)
 
@@ -49,8 +49,9 @@ KPIs y gráficos de forma coherente.
 
 ## Criterios de aceptación
 
-- [ ] ≥4 KPIs visibles arriba con `st.metric`.
-- [ ] ≥4 gráficos Plotly que cubren los 4 ejes.
-- [ ] ≥2 filtros interactivos (p. ej. año y estado).
-- [ ] Carga de CSV con `@st.cache_data`.
-- [ ] Mensaje claro si faltan los CSV.
+- [x] ≥4 KPIs visibles arriba con `st.metric`.
+- [x] ≥4 gráficos Plotly que cubren los 4 ejes.
+- [x] Gráfico temporal mensual de pedidos y entregas que responde a los filtros de año y estado.
+- [x] ≥2 filtros interactivos (p. ej. año y estado).
+- [x] Carga de CSV con `@st.cache_data`.
+- [x] Mensaje claro si faltan los CSV.

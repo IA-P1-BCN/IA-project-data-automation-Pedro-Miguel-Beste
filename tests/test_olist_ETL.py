@@ -83,3 +83,49 @@ def test_export_dataset_fails_on_missing_columns(tmp_path):
     df = _entregas_df().drop(columns=["con_retraso"])
     with pytest.raises(ValueError, match="Faltan columnas del contrato"):
         olist_ETL.export_dataset(df, "entregas_retrasos", output_dir=tmp_path)
+
+
+def test_export_dashboard_sellers_sorts_by_composite_grain(tmp_path):
+    df = pd.DataFrame(
+        {
+            "seller_id": ["s2", "s1", "s1"],
+            "anio": [2017, 2018, 2017],
+            "estado": ["RJ", "SP", "SP"],
+            "ingresos": [30.0, 20.0, 10.0],
+        }
+    )
+
+    path = olist_ETL.export_dataset(
+        df, "vendedores_dashboard", output_dir=tmp_path
+    )
+
+    exported = pd.read_csv(path)
+    assert exported[["seller_id", "anio", "estado"]].to_dict("records") == [
+        {"seller_id": "s1", "anio": 2017, "estado": "SP"},
+        {"seller_id": "s1", "anio": 2018, "estado": "SP"},
+        {"seller_id": "s2", "anio": 2017, "estado": "RJ"},
+    ]
+
+def test_run_etl_informa_del_progreso(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        olist_ETL,
+        "DATASETS",
+        {"clientes_actividad": olist_ETL.DATASETS["clientes_actividad"]},
+    )
+    df = pd.DataFrame({"customer_unique_id": ["a"], "gasto_total": [1.0]})
+    monkeypatch.setattr(olist_ETL, "run_query", lambda engine, name: df)
+    monkeypatch.setattr(olist_ETL, "fetch_scalar", lambda engine, query: 1)
+    monkeypatch.setattr(
+        olist_ETL,
+        "export_dataset",
+        lambda data, name, output_dir: tmp_path / "clientes_actividad.csv",
+    )
+
+    mensajes: list[str] = []
+    resultados = olist_ETL.run_etl(
+        engine=object(), output_dir=tmp_path, on_progress=mensajes.append
+    )
+
+    assert len(resultados) == 1
+    assert mensajes[0] == "[1/1] clientes_actividad: extrayendo y validando..."
+    assert mensajes[-1] == "[1/1] clientes_actividad: 1 filas -> clientes_actividad.csv"

@@ -1,7 +1,13 @@
 # Dashboard de Olist
 
-El dashboard de Streamlit lee los cuatro CSV de `output/` y reutiliza los datos en
-caché mientras los archivos no cambien.
+El dashboard de Streamlit lee los cuatro CSV de negocio y los dos agregados auxiliares
+de `output/`, y reutiliza los datos en caché mientras los archivos no cambien.
+
+Muestra los cuatro KPIs principales, la distribución de pedidos por cliente, la
+facturación por estado, la evolución mensual de pedidos y entregas y los rankings
+de vendedores y categorías por ingresos. Los filtros de año y estado se aplican
+a los gráficos. El año selecciona pedidos por fecha de compra; el estado representa
+el del cliente.
 
 ## Instalación y arranque
 
@@ -23,10 +29,29 @@ streamlit run dashboard/app.py
 
 Abre la dirección que indique Streamlit, normalmente `http://localhost:8501`.
 
+## Guía de uso
+
+Flujo típico para analizar el negocio con este dashboard:
+
+1. **Generar los CSV:** desde la raíz del repositorio, ejecutar `python main.py`. Requiere la
+   base de datos MySQL operativa y las credenciales en `.env`.
+2. **Arrancar el dashboard:** `streamlit run dashboard/app.py` y abrir la dirección que indique
+   Streamlit (normalmente `http://localhost:8501`).
+3. **Explorar los KPIs y gráficos:** los cuatro KPIs se muestran arriba; los cuatro gráficos cubren
+   los ejes de clientes, geografía, tiempo y vendedores/categorías.
+4. **Aplicar filtros:** usar la barra lateral (año y estado). El año filtra por fecha de compra y
+   el estado por el cliente; los rankings usan los agregados por año y estado.
+5. **Interpretar:** el gráfico temporal distingue pedidos (por compra) de entregas (por entrega);
+   los rankings suman ingresos por artículo sin flete.
+
+Si el dashboard indica que faltan CSV, ejecutar `python main.py` para generarlos.
+
 ## Datos necesarios
 
 El dashboard espera `clientes_actividad.csv`, `catalogo_productos.csv`,
-`vendedores.csv` y `entregas_retrasos.csv` en `output/`. Si falta alguno, la
+`vendedores.csv`, `entregas_retrasos.csv`, `vendedores_dashboard.csv` y
+`categorias_dashboard.csv` en `output/`. Los dos últimos son agregados por año y
+estado del cliente para que los rankings respondan a los filtros. Si falta alguno, la
 aplicación indica qué archivos faltan y muestra el comando `python main.py` para
 generarlos. Para ejecutar ese comando necesitas el ETL operativo y la conexión
 a MySQL configurada según el [README del proyecto](../README.md).

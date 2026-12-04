@@ -33,3 +33,6 @@ Unidades vendidas, ingresos, precio medio, nº de pedidos.
 
 - Agregar `order_items` por `product_id` **antes** de unir con `products`/categorías.
 - Unir la traducción de categoría por `product_category_name`; manejar categorías sin traducción.
+- El join con `products` es `LEFT JOIN` para conservar el grano (`COUNT(DISTINCT product_id)`
+  de `order_items`) aunque existan `product_id` huérfanos; en ese caso `categoria` queda nula
+  (permitido por el contrato). El universo sigue siendo productos vendidos.

@@ -52,6 +52,19 @@ Por cada dataset se comprueba, según `01-grano-kpis.md`:
 **Si cualquier validación falla, el ETL se detiene** con un mensaje que indique el dataset, la
 validación rota y el detalle (p. ej. nº de duplicados).
 
+Las validaciones reutilizables viven en [`../src/validaciones.py`](../src/validaciones.py)
+(`validar_clave`, `validar_recuento`, `validar_facturacion`) y `run_etl()` las ejecuta en cada
+corrida, antes de transformar y exportar. Las consultas de referencia son:
+
+| Dataset | Recuento esperado | Facturación a reconciliar |
+| :--- | :--- | :--- |
+| `clientes_actividad` | `COUNT(DISTINCT customer_unique_id)` de `customers` | `SUM(order_payments.payment_value)` |
+| `catalogo_productos` | `COUNT(DISTINCT product_id)` de `order_items` | `SUM(order_items.price)` |
+| `vendedores` | `COUNT(DISTINCT seller_id)` de `order_items` | `SUM(order_items.price)` |
+| `entregas_retrasos` | `COUNT(*)` de `orders` | `SUM(order_payments.payment_value)` de los pedidos de `orders` |
+
+La reconciliación de importes admite una tolerancia de **0,01 BRL**.
+
 ## 5. Transformación
 
 - Conversión de fechas a `datetime`.
@@ -77,6 +90,6 @@ validación rota y el detalle (p. ej. nº de duplicados).
 ## Criterios de aceptación
 
 - [ ] `python main.py` genera los 4 CSV en `output/`.
-- [ ] Las 4 validaciones de grano se ejecutan en cada corrida.
-- [ ] Una validación forzada a fallar detiene el proceso con mensaje claro.
+- [x] Las 4 validaciones de grano se ejecutan en cada corrida.
+- [x] Una validación forzada a fallar detiene el proceso con mensaje claro.
 - [ ] Ejecutar dos veces produce los mismos resultados (idempotencia).

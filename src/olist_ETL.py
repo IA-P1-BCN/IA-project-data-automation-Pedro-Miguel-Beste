@@ -6,7 +6,7 @@ import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-from src import config
+from src import config, validaciones
 
 OUTPUT_DIR = Path(__file__).resolve().parents[1] / "output"
 QUERIES_DIR = Path(__file__).resolve().parents[1] / "queries"
@@ -28,6 +28,9 @@ DATASETS: dict[str, dict] = {
         "query": "clientes_actividad.sql",
         "file": "clientes_actividad.csv",
         "grain": "customer_unique_id",
+        "count_query": "SELECT COUNT(DISTINCT customer_unique_id) FROM customers",
+        "amount_column": "gasto_total",
+        "amount_query": "SELECT COALESCE(SUM(payment_value), 0) FROM order_payments",
         "columns": [
             "customer_unique_id",
             "pedidos",
@@ -44,6 +47,9 @@ DATASETS: dict[str, dict] = {
         "query": "catalogo_productos.sql",
         "file": "catalogo_productos.csv",
         "grain": "product_id",
+        "count_query": "SELECT COUNT(DISTINCT product_id) FROM order_items",
+        "amount_column": "ingresos",
+        "amount_query": "SELECT COALESCE(SUM(price), 0) FROM order_items",
         "columns": [
             "product_id",
             "categoria",
@@ -57,6 +63,9 @@ DATASETS: dict[str, dict] = {
         "query": "vendedores.sql",
         "file": "vendedores.csv",
         "grain": "seller_id",
+        "count_query": "SELECT COUNT(DISTINCT seller_id) FROM order_items",
+        "amount_column": "ingresos",
+        "amount_query": "SELECT COALESCE(SUM(price), 0) FROM order_items",
         "columns": [
             "seller_id",
             "estado",
@@ -72,6 +81,12 @@ DATASETS: dict[str, dict] = {
         "query": "entregas_retrasos.sql",
         "file": "entregas_retrasos.csv",
         "grain": "order_id",
+        "count_query": "SELECT COUNT(*) FROM orders",
+        "amount_column": "total_pagado",
+        "amount_query": (
+            "SELECT COALESCE(SUM(p.payment_value), 0) "
+            "FROM order_payments AS p INNER JOIN orders AS o ON o.order_id = p.order_id"
+        ),
         "columns": [
             "order_id",
             "estado",
@@ -100,18 +115,25 @@ def run_query(engine: Engine, name: str) -> pd.DataFrame:
 
 
 def validate_grain(name: str, df: pd.DataFrame, grain: str) -> None:
-    """Valida la clave del grano: no nula y única."""
-    if grain not in df.columns:
+    """Valida la clave del grano: existe, no es nula y no se repite."""
+    validaciones.validar_clave(df, grain, name)
+
+
+def fetch_scalar(engine: Engine, query: str) -> float:
+    """Ejecuta una consulta que devuelve un único valor escalar."""
+    with engine.connect() as connection:
+        return connection.execute(text(query)).scalar_one()
+
+
+def dataset_total(df: pd.DataFrame, dataset: str) -> float:
+    """Suma la columna de facturación del dataset (0 si no hay filas)."""
+    column = DATASETS[dataset]["amount_column"]
+    if column not in df.columns:
         raise ValueError(
-            f"[{name}] La clave del grano '{grain}' no está en el resultado de la query."
+            f"[{dataset}] Falta la columna de facturación '{column}' "
+            "en el resultado de la query."
         )
-    if bool(df[grain].isna().any()):
-        raise ValueError(f"[{name}] La clave del grano '{grain}' tiene valores nulos.")
-    duplicates = int(df[grain].duplicated().sum())
-    if duplicates:
-        raise ValueError(
-            f"[{name}] La clave del grano '{grain}' tiene {duplicates} valores duplicados."
-        )
+    return float(df[column].sum())
 
 
 def transform(df: pd.DataFrame, dataset: str) -> pd.DataFrame:
@@ -169,6 +191,14 @@ def run_etl(engine: Engine | None = None, output_dir: Path = OUTPUT_DIR) -> list
         for name, spec in DATASETS.items():
             df = run_query(engine, name)
             validate_grain(name, df, spec["grain"])
+            validaciones.validar_recuento(
+                name, len(df), fetch_scalar(engine, spec["count_query"])
+            )
+            validaciones.validar_facturacion(
+                name,
+                dataset_total(df, name),
+                fetch_scalar(engine, spec["amount_query"]),
+            )
             df = transform(df, name)
             path = export_dataset(df, name, output_dir=output_dir)
             results.append(

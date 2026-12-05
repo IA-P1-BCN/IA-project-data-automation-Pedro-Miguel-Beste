@@ -5,6 +5,10 @@ import pandas as pd
 from dashboard import app
 
 
+def test_table_selector_includes_all_csv_datasets():
+    assert set(app.TABLE_DATASETS.values()) == set(app.DATASETS)
+
+
 def test_monthly_order_delivery_counts_uses_purchase_and_delivery_dates():
     orders = pd.DataFrame(
         {
@@ -70,3 +74,88 @@ def test_top_revenue_aggregates_by_category_and_limits_results():
     top = app.top_revenue(sales, "categoria", limit=2)
 
     assert top.to_dict() == {"b": 20.0, "a": 25.0}
+
+
+def test_table_rows_orders_uses_year_and_customer_state():
+    orders = pd.DataFrame(
+        {
+            "order_id": ["1", "2", "3"],
+            "estado": ["SP", "SP", "RJ"],
+            "fecha_compra": pd.to_datetime(
+                ["2017-12-01", "2018-02-01", "2018-02-02"]
+            ),
+        }
+    )
+
+    table = app.table_rows(app.ORDERS, {app.ORDERS: orders}, 2018, "SP")
+
+    assert table["order_id"].tolist() == ["2"]
+
+
+def test_table_rows_customers_filters_by_last_purchase():
+    customers = pd.DataFrame(
+        {
+            "customer_unique_id": ["c1", "c2", "c3"],
+            "estado": ["SP", "SP", "RJ"],
+            "ultima_compra": pd.to_datetime(
+                ["2017-12-01", "2018-02-01", "2018-02-02"]
+            ),
+            "pedidos": [2, 1, 3],
+        }
+    )
+
+    table = app.table_rows(app.CUSTOMERS, {app.CUSTOMERS: customers}, 2018, "SP")
+
+    assert table["customer_unique_id"].tolist() == ["c2"]
+    assert table["pedidos"].tolist() == [1]
+
+
+def test_table_rows_dashboard_aggregates_use_year_and_customer_state():
+    sellers = pd.DataFrame(
+        {
+            "seller_id": ["s1", "s1", "s2"],
+            "anio": [2017, 2018, 2018],
+            "estado": ["SP", "SP", "RJ"],
+            "ingresos": [100.0, 50.0, 200.0],
+        }
+    )
+
+    table = app.table_rows(
+        "vendedores_dashboard", {"vendedores_dashboard": sellers}, 2018, "SP"
+    )
+
+    assert table.to_dict("records") == [
+        {"seller_id": "s1", "anio": 2018, "estado": "SP", "ingresos": 50.0}
+    ]
+
+
+def test_table_rows_product_and_business_seller_tables_remain_historical():
+    products = pd.DataFrame({"product_id": ["p1", "p2"]})
+    sellers = pd.DataFrame({"seller_id": ["s1", "s2"]})
+    data = {"catalogo_productos": products, "vendedores": sellers}
+
+    assert app.table_rows("catalogo_productos", data, 2018, "SP").equals(products)
+    assert app.table_rows("vendedores", data, 2018, "SP").equals(sellers)
+
+
+def test_table_csv_bytes_preserves_contract_dates_and_nullable_boolean():
+    table = pd.DataFrame(
+        {
+            "order_id": ["1", "2", "3"],
+            "fecha_compra": pd.to_datetime(
+                ["2018-01-02", "2018-01-03", "2018-01-04"]
+            ),
+            "con_retraso": pd.Series([True, False, pd.NA], dtype="boolean"),
+        }
+    )
+
+    content = app.table_csv_bytes(table)
+    text = content.decode("utf-8")
+
+    assert not content.startswith(b"\xef\xbb\xbf")
+    assert text.splitlines() == [
+        "order_id,fecha_compra,con_retraso",
+        "1,2018-01-02,1",
+        "2,2018-01-03,0",
+        "3,2018-01-04,",
+    ]

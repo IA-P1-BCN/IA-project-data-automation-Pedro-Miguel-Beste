@@ -32,7 +32,8 @@ transformar y exportar** los datasets definidos en `queries/`.
 ## 3. Extracción
 
 - Para cada dataset se ejecuta su archivo en `queries/` (`clientes_actividad.sql`,
-  `catalogo_productos.sql`, `vendedores.sql`, `entregas_retrasos.sql`).
+  `catalogo_productos.sql`, `vendedores.sql`, `entregas_retrasos.sql`,
+  `vendedores_dashboard.sql`, `categorias_dashboard.sql`).
 - Las consultas **no fijan el esquema**: usan la base de la conexión (`DB_NAME`), para que el
   proyecto funcione aunque la base no se llame `olist`.
 - El resultado se carga en un `DataFrame` de pandas.
@@ -44,13 +45,28 @@ Por cada dataset se comprueba, según `01-grano-kpis.md`:
 
 | Validación | Regla |
 | :--- | :--- |
-| Clave no nula | La clave del grano no puede tener valores nulos. |
-| Clave única | Sin duplicados en la clave del grano. |
+| Clave no nula | Todas las columnas de la clave del grano no pueden tener valores nulos. |
+| Clave única | Sin duplicados en la clave simple o compuesta del grano. |
 | Facturación coherente | Los ingresos cuadran con `order_payments` (dentro de tolerancia acordada). |
 | Recuento razonable | Nº de filas coherente con las tablas origen. |
 
 **Si cualquier validación falla, el ETL se detiene** con un mensaje que indique el dataset, la
 validación rota y el detalle (p. ej. nº de duplicados).
+
+Las validaciones reutilizables viven en [`../src/validaciones.py`](../src/validaciones.py)
+(`validar_clave`, `validar_recuento`, `validar_facturacion`) y `run_etl()` las ejecuta en cada
+corrida, antes de transformar y exportar. Las consultas de referencia son:
+
+| Dataset | Recuento esperado | Facturación a reconciliar |
+| :--- | :--- | :--- |
+| `clientes_actividad` | `COUNT(DISTINCT customer_unique_id)` de `customers` | `SUM(order_payments.payment_value)` |
+| `catalogo_productos` | `COUNT(DISTINCT product_id)` de `order_items` | `SUM(order_items.price)` |
+| `vendedores` | `COUNT(DISTINCT seller_id)` de `order_items` | `SUM(order_items.price)` |
+| `entregas_retrasos` | `COUNT(*)` de `orders` | `SUM(order_payments.payment_value)` de los pedidos de `orders` |
+| `vendedores_dashboard` | Grupos distintos de vendedor, año y estado del cliente | `SUM(order_items.price)` |
+| `categorias_dashboard` | Grupos distintos de categoría, año y estado del cliente | `SUM(order_items.price)` |
+
+La reconciliación de importes admite una tolerancia de **0,01 BRL**.
 
 ## 5. Transformación
 
@@ -71,12 +87,15 @@ validación rota y el detalle (p. ej. nº de duplicados).
 ## 7. Manejo de errores y mensajes
 
 - Cada paso informa su progreso y su resultado (filas generadas).
+- `run_etl()` acepta un callback `on_progress`; `main.py` lo conecta a la salida estándar e
+  informa del dataset, las filas y el fichero generado.
 - Errores de conexión, SQL o validación → mensaje legible y `exit code` distinto de 0.
+- Los errores se escriben en `stderr` con el prefijo `Error en el ETL:`.
 - No se silencian excepciones.
 
 ## Criterios de aceptación
 
-- [ ] `python main.py` genera los 4 CSV en `output/`.
-- [ ] Las 4 validaciones de grano se ejecutan en cada corrida.
-- [ ] Una validación forzada a fallar detiene el proceso con mensaje claro.
+- [ ] `python main.py` genera los 6 CSV en `output/`.
+- [x] Las validaciones de grano se ejecutan en cada corrida.
+- [x] Una validación forzada a fallar detiene el proceso con mensaje claro.
 - [ ] Ejecutar dos veces produce los mismos resultados (idempotencia).

@@ -1,16 +1,18 @@
 # 📓 ai-log · Seguimiento del proyecto
 
 Documento **oficial y vivo** de seguimiento de tareas del proyecto. Debe reflejar siempre el
-estado real: se actualiza **después de completar cada tarea con éxito**.
+estado real: actualiza cada acción listada **en cuanto se complete**, aunque el bloque o issue padre
+siga abierto.
 
-**Última actualización:** 2026-12-03
+**Última actualización:** 2026-12-04
 
 ## Convenciones de este documento
 
 - Tarea pendiente: `- [ ] Descripción`.
 - Tarea completada: `- [x] Descripción — _@miembro_` (nombre del miembro del equipo que la completó).
-- Actualiza también la fecha de "Última actualización" y, si el diseño cambió, el spec afectado
-  en [`../specs/`](../specs/).
+- Al completar una acción, marca inmediatamente su casilla y responsable; no esperes a cerrar el
+  bloque ni todas sus subtareas. Actualiza también la fecha de "Última actualización" y, si el
+  diseño cambió, el spec afectado en [`../specs/`](../specs/).
 - Reglas completas en [`../AGENTS.md`](../AGENTS.md), sección 7.
 
 ## 👥 Equipo y responsables
@@ -65,34 +67,34 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 ## 🎯 Objetivos concretos
 
-- [ ] Automatizar la extracción de datos desde MySQL.
-- [ ] Generar 3 o más datasets en formato CSV ya procesados.
-- [ ] Construir un dashboard interactivo que lea esos CSV.
-- [ ] Documentar y estructurar el proyecto para que cualquiera pueda ejecutarlo.
+- [x] Automatizar la extracción de datos desde MySQL. — _@PDguezPgr_
+- [x] Generar seis datasets CSV procesados (cuatro de negocio y dos agregados para el dashboard). — _@PDguezPgr, @mmatesanzg23_
+- [x] Construir un dashboard interactivo que lea esos CSV. — _@BesteOzaydin, @mmatesanzg23_
+- [x] Documentar y estructurar el proyecto para que cualquiera pueda ejecutarlo. — _@mmatesanzg23_
 
 ## 🔎 Análisis objetivo
 
-- [ ] Comportamiento de clientes y patrones de compra.
-- [ ] Distribución geográfica de ingresos (estados y ciudades de Brasil).
-- [ ] Tendencias temporales de pedidos, pagos y tiempos de entrega.
-- [ ] Identificación de vendedores y categorías clave.
+- [x] Comportamiento de clientes y patrones de compra. — _@BesteOzaydin_
+- [ ] Distribución geográfica de ingresos (estados y ciudades de Brasil). El dashboard cubre estados; falta la vista por ciudad.
+- [ ] Tendencias temporales de pedidos, pagos y tiempos de entrega. El gráfico cubre pedidos y entregas mensuales; faltan pagos y duración de entrega.
+- [x] Identificación de vendedores y categorías clave mediante rankings por ingresos. — _@mmatesanzg23_
 
 ## 🧭 Lo que tienen que decidir
 
 - [x] Definir el **grano** de cada dataset (ver [`specs/01-grano-kpis.md`](../specs/01-grano-kpis.md)). — _@PDguezPgr_
 - [x] Definir los **KPIs** a mostrar. — _@BesteOzaydin_
 - [x] Definir las **columnas y tipos** de cada CSV (contrato ETL → dashboard, ver [`specs/08-contrato-csv.md`](../specs/08-contrato-csv.md)). — _@PDguezPgr_
-- [ ] Escribir **una consulta SQL por dataset** que respete su grano (`queries/*.sql`).
+- [x] Escribir las **seis consultas SQL** para los cuatro datasets de negocio y los dos agregados auxiliares, respetando su grano (`queries/*.sql`). — _@mmatesanzg23, @PDguezPgr_
 - [x] Documentar el grano y los KPIs en el [`README.md`](../README.md). — _@PDguezPgr, @BesteOzaydin_
 
 ## 📦 Condiciones de entrega
 
-- [ ] Repositorio en GitHub.
-- [ ] Dashboard en Streamlit con **mínimo 4 KPIs** arriba (`st.metric`).
-- [ ] **Mínimo 4 gráficos** que cubran los 4 ejes: clientes, geografía, tiempo, vendedores/categorías.
-- [ ] **Mínimo 2 filtros** interactivos (p. ej. año y estado).
-- [ ] Documentación completa: README con instrucciones de instalación y uso.
-- [ ] Explicación del proceso de automatización (MySQL → ETL → CSV → dashboard).
+- [x] Repositorio en GitHub. — _@mmatesanzg23_
+- [x] Dashboard en Streamlit con **mínimo 4 KPIs** arriba (`st.metric`). — _@BesteOzaydin_
+- [x] **Mínimo 4 gráficos** que cubren los 4 ejes: clientes, geografía, tiempo, vendedores/categorías. — _@BesteOzaydin, @mmatesanzg23_
+- [x] **Mínimo 2 filtros** interactivos (año y estado del cliente) aplicados a KPIs y gráficos. — _@BesteOzaydin, @mmatesanzg23_
+- [x] Documentación completa: README con instrucciones de instalación y uso. — _@mmatesanzg23_
+- [x] Explicación del proceso de automatización (MySQL → ETL → CSV → dashboard). — _@mmatesanzg23_
 
 ## 🧰 Tecnologías instaladas
 
@@ -119,27 +121,28 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 ### Pipeline de datos
 
-- [ ] Implementar la conexión a la base de datos (`src/config.py` + `src/olist_ETL.py`).
-- [ ] Escribir las 4 consultas SQL en `queries/` respetando el grano.
-- [ ] Implementar las **validaciones de grano** en cada ejecución.
-- [ ] Exportar los CSV a `output/`.
-- [ ] `main.py` con manejo de errores y mensajes claros.
+- [x] Implementar la conexión a la base de datos (`src/config.py` + `src/olist_ETL.py`). — _@PDguezPgr_
+- [x] Escribir las seis consultas SQL de datasets de negocio y agregados de dashboard respetando el grano. — _@mmatesanzg23, @PDguezPgr_
+- [x] Implementar las **validaciones de grano** en cada ejecución. — _@PDguezPgr_
+- [x] Exportar los seis CSV a `output/`. — _@PDguezPgr_
+- [x] `main.py` con manejo de errores y mensajes claros. — _@PDguezPgr_
 
 ### Dashboard
 
 - [x] Cargar los CSV con pandas (`@st.cache_data`). — _@BesteOzaydin_
 - [x] KPIs principales con `st.metric`. — _@BesteOzaydin_
-- [ ] Los 4 gráficos con Plotly.
+- [x] Los 4 gráficos con Plotly. — _@mmatesanzg23_
   - [x] Distribución de pedidos por cliente con filtros de año y estado. — _@BesteOzaydin_
   - [x] Facturación por estado del cliente con filtros de año y estado. — _@BesteOzaydin_
-- [ ] Filtros interactivos en la barra lateral (#26). Los filtros de año y estado ya se aplican
-  a los KPIs en #21. Queda verificar su efecto en todos los gráficos.
-- [ ] Documentar cómo ejecutarlo (`dashboard/README.md`).
+  - [x] Evolución mensual de pedidos y entregas con filtros de año y estado (issue #24). — _@mmatesanzg23_
+  - [x] Rankings de vendedores y categorías por ingresos, filtrados por año y estado del cliente (issue #25). — _@mmatesanzg23_
+- [x] Filtros interactivos en la barra lateral (#26): afectan a KPIs y gráficos. — _@mmatesanzg23_
+- [x] Documentar cómo ejecutarlo (`dashboard/README.md`). — _@mmatesanzg23_
 
 ### 🌟 Extras (opcionales)
 
-- [ ] Tabla resumen ordenable y descargable.
-- [ ] Mapa de Brasil con la facturación por estado.
+- [x] Tabla de datos ordenable y descargable con selector de los seis CSV. — _@mmatesanzg23_
+- [x] Mapa de Brasil con la facturación por estado (issue #35). — _@BesteOzaydin_
 - [ ] Botón para re-ejecutar el ETL desde el dashboard.
 
 ---
@@ -172,3 +175,11 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-03 | Consulta `queries/catalogo_productos.sql` a grano `product_id`, con ingresos sin flete y categoría traducida (issue #16) | _@mmatesanzg23_ |
 | 2026-12-03 | Consulta `queries/vendedores.sql` a grano `seller_id`, con reseñas agregadas por pedido antes de promediar (issue #17) | _@mmatesanzg23_ |
 | 2026-12-03 | Consulta `queries/entregas_retrasos.sql` a grano `order_id`, con pagos agregados y retraso en días naturales (issue #18) | _@mmatesanzg23_ |
+| 2026-12-04 | Validaciones reutilizables de grano en el ETL: clave no nula/única, recuento esperado y facturación coherente con tolerancia 0,01 BRL (issue #12) | _@PDguezPgr_ |
+| 2026-12-04 | `main.py`: orquestación con mensajes de progreso por dataset, resumen final y errores en `stderr` con exit code 1 (issue #13) | _@PDguezPgr_ |
+| 2026-12-04 | Gráfico temporal mensual de pedidos por fecha de compra y entregas por fecha efectiva, con filtros de año y estado (issue #24) | _@mmatesanzg23_ |
+| 2026-12-04 | Rankings filtrables de vendedores y categorías por ingresos, con agregados auxiliares del dashboard (issue #25) | _@mmatesanzg23_ |
+| 2026-12-04 | Filtros de año y estado aplicados a todos los gráficos del dashboard (issue #26) | _@mmatesanzg23_ |
+| 2026-12-04 | README de entrega actualizado con instalación, uso, automatización, seis CSV y enlaces a specs/ai-log (issue #29) | _@mmatesanzg23_ |
+| 2026-12-04 | Revisión de objetivos y criterios de entrega en `ai-log.md`; quedan pendientes los análisis completos por ciudad y las tendencias de pagos/tiempos de entrega | _@mmatesanzg23_ |
+| 2026-12-04 | Tabla seleccionable, ordenable y descargable para los seis CSV con filtros aplicables (issue #34) | _@mmatesanzg23_ |

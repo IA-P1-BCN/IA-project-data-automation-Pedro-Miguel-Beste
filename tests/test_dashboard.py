@@ -1,5 +1,8 @@
 """Pruebas de agregaciones del dashboard."""
 
+import subprocess
+import sys
+
 import pandas as pd
 
 from dashboard import app
@@ -170,3 +173,36 @@ def test_table_csv_bytes_preserves_contract_dates_and_nullable_boolean():
         "2,2018-01-03,0",
         "3,2018-01-04,",
     ]
+
+
+def test_run_etl_executes_main_script_from_repository_root(monkeypatch, tmp_path):
+    calls = {}
+
+    def fake_run(args, **kwargs):
+        calls["args"] = args
+        calls["kwargs"] = kwargs
+        return subprocess.CompletedProcess(args, 0, stdout="ok", stderr="")
+
+    monkeypatch.setattr(app.subprocess, "run", fake_run)
+
+    result = app.run_etl(tmp_path)
+
+    assert result.returncode == 0
+    assert calls["args"] == [sys.executable, str(tmp_path / "main.py")]
+    assert calls["kwargs"]["cwd"] == tmp_path
+    assert calls["kwargs"]["capture_output"] is True
+    assert calls["kwargs"]["text"] is True
+
+
+def test_run_etl_propagates_failure_output(monkeypatch, tmp_path):
+    def fake_run(args, **kwargs):
+        return subprocess.CompletedProcess(
+            args, 1, stdout="", stderr="Error en el ETL"
+        )
+
+    monkeypatch.setattr(app.subprocess, "run", fake_run)
+
+    result = app.run_etl(tmp_path)
+
+    assert result.returncode == 1
+    assert "Error en el ETL" in result.stderr

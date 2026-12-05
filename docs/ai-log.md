@@ -143,7 +143,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 - [x] Tabla de datos ordenable y descargable con selector de los seis CSV. — _@mmatesanzg23_
 - [x] Mapa de Brasil con la facturación por estado (issue #35). — _@BesteOzaydin_
-- [ ] Botón para re-ejecutar el ETL desde el dashboard.
+- [x] Botón para re-ejecutar el ETL desde el dashboard. — _@PDguezPgr_
 
 ---
 
@@ -183,3 +183,4 @@ Registra aquí cada tarea completada, con fecha y miembro (además de marcarla a
 | 2026-12-04 | README de entrega actualizado con instalación, uso, automatización, seis CSV y enlaces a specs/ai-log (issue #29) | _@mmatesanzg23_ |
 | 2026-12-04 | Revisión de objetivos y criterios de entrega en `ai-log.md`; quedan pendientes los análisis completos por ciudad y las tendencias de pagos/tiempos de entrega | _@mmatesanzg23_ |
 | 2026-12-04 | Tabla seleccionable, ordenable y descargable para los seis CSV con filtros aplicables (issue #34) | _@mmatesanzg23_ |
+| 2026-12-05 | Botón **Re-ejecutar ETL** en la barra lateral del dashboard: lanza `main.py` en un subproceso, limpia la caché y recarga los CSV (issue #36) | _@PDguezPgr_ |

@@ -4,10 +4,11 @@ El dashboard de Streamlit lee los cuatro CSV de negocio y los dos agregados auxi
 de `output/`, y reutiliza los datos en caché mientras los archivos no cambien.
 
 Muestra los cuatro KPIs principales, la distribución de pedidos por cliente, la
-facturación por estado, la evolución mensual de pedidos y entregas y los rankings
-de vendedores y categorías por ingresos. Los filtros de año y estado se aplican
-a los gráficos. El año selecciona pedidos por fecha de compra; el estado representa
-el del cliente.
+facturación por estado, la evolución mensual de pedidos y entregas, los rankings
+de vendedores y categorías por ingresos, y una tabla seleccionable, ordenable y
+descargable. Los filtros de año y estado se aplican a los gráficos y a las tablas
+que contienen esas dimensiones. El año selecciona pedidos por fecha de compra; el
+estado representa el del cliente.
 
 ## Instalación y arranque
 
@@ -57,6 +58,16 @@ Los límites se incluyen en `dashboard/data/brasil-uf.geojson` y proceden de la
 [API de malhas del IBGE](https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application%2Fvnd.geo%2Bjson&qualidade=minima&intrarregiao=UF).
 Los nombres y siglas se obtuvieron de la
 [API de localidades del IBGE](https://servicodados.ibge.gov.br/api/v1/localidades/estados).
+
+## Tabla de datos
+
+En la sección **Tabla de datos**, selecciona uno de los seis CSV. Haz clic en una
+cabecera para ordenar la tabla y usa **Descargar tabla en CSV** para exportar las
+filas mostradas con las columnas del contrato.
+
+Pedidos y agregados auxiliares respetan los filtros globales; clientes se filtra
+por su última compra. Productos y vendedores muestran el histórico completo porque
+sus CSV no contienen año ni estado del cliente; la aplicación lo indica en pantalla.
 
 ## Datos necesarios
 

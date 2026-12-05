@@ -45,7 +45,16 @@ Flujo típico para analizar el negocio con este dashboard:
 5. **Interpretar:** el gráfico temporal distingue pedidos (por compra) de entregas (por entrega);
    los rankings suman ingresos por artículo sin flete.
 
-Si el dashboard indica que faltan CSV, ejecutar `python main.py` para generarlos.
+Si faltan CSV, el dashboard permite generarlos con el botón **Re-ejecutar ETL** de la
+barra lateral (o ejecutando `python main.py`).
+
+## Re-ejecutar el ETL
+
+La barra lateral incluye el botón **Re-ejecutar ETL**. Al pulsarlo, el dashboard lanza
+`python main.py` en un subproceso y, si termina correctamente, limpia la caché de
+Streamlit y recarga los CSV automáticamente. Requiere la base de datos MySQL operativa y
+las credenciales de `.env`. Si el ETL falla, se muestran el código de salida y la salida
+del proceso para diagnosticarlo.
 
 ## Mapa de facturación
 

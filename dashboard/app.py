@@ -1,11 +1,14 @@
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-OUTPUT_DIR = Path(__file__).resolve().parents[1] / "output"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+OUTPUT_DIR = REPO_ROOT / "output"
 CUSTOMERS = "clientes_actividad"
 ORDERS = "entregas_retrasos"
 TABLE_DATASETS = {
@@ -235,9 +238,43 @@ def table_csv_bytes(frame: pd.DataFrame) -> bytes:
     ).encode("utf-8")
 
 
+def run_etl(root: Path = REPO_ROOT) -> subprocess.CompletedProcess[str]:
+    """Ejecuta `main.py` en un subproceso para regenerar los CSV de `output/`."""
+    return subprocess.run(
+        [sys.executable, str(root / "main.py")],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    )
+
+
+def render_etl_controls() -> None:
+    """Muestra en la barra lateral el botón que vuelve a ejecutar el ETL."""
+    st.sidebar.subheader("Datos")
+    st.sidebar.caption(
+        "Regenera los CSV de `output/` ejecutando `main.py`. "
+        "Requiere MySQL y las credenciales de `.env`."
+    )
+    if st.session_state.pop("etl_completed", False):
+        st.sidebar.success("ETL completado. Datos recargados.")
+    if not st.sidebar.button("Re-ejecutar ETL", use_container_width=True):
+        return
+    with st.spinner("Ejecutando ETL..."):
+        result = run_etl()
+    if result.returncode == 0:
+        st.cache_data.clear()
+        st.session_state["etl_completed"] = True
+        st.rerun()
+    output = f"{result.stdout or ''}{result.stderr or ''}".strip()
+    st.sidebar.error(f"El ETL falló con código {result.returncode}.")
+    if output:
+        st.sidebar.code(output, language="text")
+
+
 def main() -> None:
     st.set_page_config(page_title="Olist", layout="wide")
     st.title("Olist")
+    render_etl_controls()
     paths = [OUTPUT_DIR / f"{name}.csv" for name in DATASETS]
     try:
         missing = [path.name for path in paths if not path.is_file()]

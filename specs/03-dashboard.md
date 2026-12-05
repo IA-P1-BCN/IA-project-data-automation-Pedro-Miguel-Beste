@@ -39,8 +39,11 @@ KPIs y gráficos de forma coherente.
 ## Extras (opcionales)
 
 - [x] Tabla de datos ordenable y descargable para los seis CSV.
-- [ ] Mapa de Brasil con facturación por estado.
+- [x] Mapa de Brasil con facturación por estado.
 - [ ] Botón para re-ejecutar el ETL desde el dashboard.
+
+El mapa usa la misma facturación y los mismos filtros que el gráfico de barras por estado.
+Las unidades federativas sin datos para la selección aparecen en gris.
 
 La tabla permite seleccionar un CSV, ordenar sus filas desde las cabeceras y descargar en CSV las
 filas mostradas. Aplica los filtros globales cuando el dataset tiene esas dimensiones: año de compra

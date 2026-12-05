@@ -47,6 +47,18 @@ Flujo típico para analizar el negocio con este dashboard:
 
 Si el dashboard indica que faltan CSV, ejecutar `python main.py` para generarlos.
 
+## Mapa de facturación
+
+El mapa de Brasil aplica los filtros de año y estado y usa los mismos importes
+que el gráfico de barras. Al pasar el cursor sobre un estado coloreado aparecen
+su nombre y la facturación en reales. En gris se muestran los estados sin
+datos para la selección.
+
+Los límites se incluyen en `dashboard/data/brasil-uf.geojson` y proceden de la
+[API de malhas del IBGE](https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application%2Fvnd.geo%2Bjson&qualidade=minima&intrarregiao=UF).
+Los nombres y siglas se obtuvieron de la
+[API de localidades del IBGE](https://servicodados.ibge.gov.br/api/v1/localidades/estados).
+
 ## Tabla de datos
 
 En la sección **Tabla de datos**, selecciona uno de los seis CSV. Haz clic en una

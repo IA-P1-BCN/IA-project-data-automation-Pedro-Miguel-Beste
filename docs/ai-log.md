@@ -142,7 +142,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 ### 🌟 Extras (opcionales)
 
 - [x] Tabla de datos ordenable y descargable con selector de los seis CSV. — _@mmatesanzg23_
-- [ ] Mapa de Brasil con la facturación por estado.
+- [x] Mapa de Brasil con la facturación por estado (issue #35). — _@BesteOzaydin_
 - [ ] Botón para re-ejecutar el ETL desde el dashboard.
 
 ---

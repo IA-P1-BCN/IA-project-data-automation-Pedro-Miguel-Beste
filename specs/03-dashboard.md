@@ -1,7 +1,8 @@
 # 03 · Especificación del dashboard
 
 El dashboard vive en `dashboard/app.py` (Streamlit + Plotly) y **solo lee** los CSV de `output/`
-generados por el ETL. No consulta MySQL ni escribe datos.
+generados por el ETL. No consulta MySQL ni escribe datos. Como extra opcional, un botón de la
+barra lateral puede lanzar `main.py` en un subproceso para regenerar esos CSV.
 
 ## Carga de datos
 
@@ -40,7 +41,12 @@ KPIs y gráficos de forma coherente.
 
 - [x] Tabla de datos ordenable y descargable para los seis CSV.
 - [x] Mapa de Brasil con facturación por estado.
-- [ ] Botón para re-ejecutar el ETL desde el dashboard.
+- [x] Botón para re-ejecutar el ETL desde el dashboard.
+
+El botón **Re-ejecutar ETL** de la barra lateral lanza `main.py` en un subproceso con el mismo
+intérprete y desde la raíz del repositorio. Si termina con código 0, limpia la caché de
+Streamlit y recarga los CSV; si falla, muestra el código de salida y la salida del proceso.
+El dashboard sigue sin conectarse a MySQL directamente.
 
 El mapa usa la misma facturación y los mismos filtros que el gráfico de barras por estado.
 Las unidades federativas sin datos para la selección aparecen en gris.

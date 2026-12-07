@@ -73,8 +73,23 @@ def format_brl(amount: float) -> str:
 
 
 def revenue_map(revenue_by_state: pd.Series) -> go.Figure:
-    boundaries_path = Path(__file__).with_name("data") / "brasil-uf.geojson"
-    boundaries = json.loads(boundaries_path.read_text(encoding="utf-8"))
+    map_data = Path(__file__).with_name("data")
+    boundaries = json.loads((map_data / "brasil-uf.geojson").read_text(encoding="utf-8"))
+    # La proyección esférica de Plotly usa el orden de vértices inverso al GeoJSON de IBGE.
+    for feature in boundaries["features"]:
+        geometry = feature["geometry"]
+        coordinates = geometry["coordinates"]
+        polygons = [coordinates] if geometry["type"] == "Polygon" else coordinates
+        for polygon in polygons:
+            for ring in polygon:
+                ring.reverse()
+    brazil = json.loads((map_data / "brasil-contorno.geojson").read_text(encoding="utf-8"))
+    outline_lon = []
+    outline_lat = []
+    for polygon in brazil["features"][0]["geometry"]["coordinates"]:
+        lon, lat = zip(*polygon[0], strict=True)
+        outline_lon.extend((*lon, None))
+        outline_lat.extend((*lat, None))
     names = {
         feature["properties"]["uf"]: feature["properties"]["nombre"]
         for feature in boundaries["features"]
@@ -89,7 +104,8 @@ def revenue_map(revenue_by_state: pd.Series) -> go.Figure:
         zmin=0,
         zmax=1,
         colorscale=[[0, "#CBD5E1"], [1, "#CBD5E1"]],
-        marker_line_color="#475569",
+        marker_line_color="#64748B",
+        marker_line_width=0.6,
         showscale=False,
         hoverinfo="skip",
     )
@@ -100,17 +116,35 @@ def revenue_map(revenue_by_state: pd.Series) -> go.Figure:
         z=revenue_by_state.tolist(),
         zmin=0,
         colorscale="Blues",
-        marker_line_color="#475569",
+        marker_line_color="#64748B",
+        marker_line_width=0.6,
         text=[names[state] for state in revenue_by_state.index],
         customdata=[format_brl(amount) for amount in revenue_by_state],
         hovertemplate="<b>%{text} (%{location})</b><br>%{customdata}<extra></extra>",
-        colorbar=dict(title="Facturación (R$)", tickprefix="R$ ", tickformat=",.0f"),
+        colorbar=dict(
+            title="Facturación (R$)",
+            orientation="h",
+            x=0.5,
+            y=-0.08,
+            len=0.42,
+            thickness=14,
+            tickprefix="R$ ",
+            tickformat=",.0f",
+        ),
+    )
+    figure.add_scattergeo(
+        lon=outline_lon,
+        lat=outline_lat,
+        mode="lines",
+        line=dict(color="#172B4D", width=2.5),
+        hoverinfo="skip",
+        showlegend=False,
     )
     figure.update_geos(fitbounds="geojson", visible=False, projection_type="mercator")
     figure.update_layout(
         separators=",.",
-        margin=dict(l=0, r=0, t=0, b=0),
-        height=440,
+        margin=dict(l=12, r=12, t=10, b=76),
+        height=560,
         hoverlabel=dict(bgcolor="#FFFFFF", font_color="#172B4D", font_size=15),
     )
     return figure

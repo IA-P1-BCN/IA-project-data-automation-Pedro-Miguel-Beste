@@ -10,13 +10,18 @@ from dashboard import app
 
 def test_revenue_map_aligns_filtered_amounts_with_brazilian_states():
     figure = app.revenue_map(pd.Series({"SP": 250.50, "RJ": 0.0}))
-    background, revenue = figure.data
+    background, revenue, country_outline = figure.data
 
     assert len(set(background.locations)) == 27
     assert set(revenue.locations) <= set(background.locations)
     assert dict(zip(revenue.locations, revenue.z, strict=True)) == {"SP": 250.50, "RJ": 0.0}
     assert revenue.featureidkey == "properties.uf"
     assert list(revenue.text) == ["São Paulo", "Rio de Janeiro"]
+    assert country_outline.type == "scattergeo"
+    assert country_outline.mode == "lines"
+    assert max(lon for lon in country_outline.lon if lon is not None) > -36
+    assert min(lon for lon in country_outline.lon if lon is not None) < -73
+    assert figure.layout.geo.fitbounds == "geojson"
 
 
 def test_table_selector_includes_all_csv_datasets():

@@ -307,6 +307,15 @@ def render_etl_controls() -> None:
 
 def main() -> None:
     st.set_page_config(page_title="Olist", layout="wide")
+    st.html("""
+        <style>
+        [data-testid="stPlotlyChart"] {
+            border: 1px solid rgba(100, 116, 139, 0.16);
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(21, 55, 99, 0.08);
+        }
+        </style>
+    """)
     st.title("Olist")
     render_etl_controls()
     paths = [OUTPUT_DIR / f"{name}.csv" for name in DATASETS]
@@ -347,7 +356,15 @@ def main() -> None:
         st.info("Sin datos para los filtros seleccionados.")
     else:
         distribution = customers["pedidos"].value_counts().sort_index()
-        figure = go.Figure(go.Bar(x=distribution.index.tolist(), y=distribution.tolist()))
+        figure = go.Figure(
+            go.Bar(
+                x=distribution.index.tolist(),
+                y=distribution.tolist(),
+                marker_color="#55A7E0",
+                marker_line_color="#3A83B6",
+                marker_line_width=1,
+            )
+        )
         figure.update_layout(
             xaxis_type="category",
             xaxis_title="N.º de pedidos del cliente",
@@ -367,7 +384,13 @@ def main() -> None:
         st.info("Sin datos para los filtros seleccionados.")
     else:
         figure = go.Figure(
-            go.Bar(x=revenue_by_state.index.tolist(), y=revenue_by_state.tolist())
+            go.Bar(
+                x=revenue_by_state.index.tolist(),
+                y=revenue_by_state.tolist(),
+                marker_color="#153763",
+                marker_line_color="#102D51",
+                marker_line_width=1,
+            )
         )
         figure.update_layout(
             separators=",.",
@@ -430,8 +453,17 @@ def main() -> None:
     if top_sellers.empty:
         st.info("Sin datos para los filtros seleccionados.")
     else:
-        figure = go.Figure(go.Bar(x=top_sellers.index.tolist(), y=top_sellers.tolist()))
+        figure = go.Figure(
+            go.Bar(
+                x=top_sellers.index.tolist(),
+                y=top_sellers.tolist(),
+                marker_color="#416B9A",
+                marker_line_color="#355982",
+                marker_line_width=1,
+            )
+        )
         figure.update_layout(
+            separators=",.",
             xaxis_title="Vendedor",
             yaxis_title="Ingresos (R$)",
             yaxis_tickprefix="R$ ",
@@ -446,7 +478,13 @@ def main() -> None:
         st.info("Sin datos para los filtros seleccionados.")
     else:
         figure = go.Figure(
-            go.Bar(x=top_categories.index.tolist(), y=top_categories.tolist())
+            go.Bar(
+                x=top_categories.index.tolist(),
+                y=top_categories.tolist(),
+                marker_color="#A9D7F5",
+                marker_line_color="#649BC1",
+                marker_line_width=1,
+            )
         )
         figure.update_layout(
             xaxis_title="Categoría",

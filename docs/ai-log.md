@@ -4,7 +4,7 @@ Documento **oficial y vivo** de seguimiento de tareas del proyecto. Debe refleja
 estado real: actualiza cada acción listada **en cuanto se complete**, aunque el bloque o issue padre
 siga abierto.
 
-**Última actualización:** 2026-12-04
+**Última actualización:** 2026-12-07
 
 ## Convenciones de este documento
 
@@ -143,6 +143,7 @@ de daily cada día laborable a las 9:00 (Europe/Madrid) y la añade a `Nueva`. R
 
 - [x] Tabla de datos ordenable y descargable con selector de los seis CSV. — _@mmatesanzg23_
 - [x] Mapa de Brasil con la facturación por estado (issue #35). — _@BesteOzaydin_
+  - [x] Añadir el contorno nacional del IBGE al mapa de facturación. — _@BesteOzaydin_
 - [x] Botón para re-ejecutar el ETL desde el dashboard. — _@PDguezPgr_
 
 ---

@@ -61,12 +61,15 @@ del proceso para diagnosticarlo.
 El mapa de Brasil aplica los filtros de año y estado y usa los mismos importes
 que el gráfico de barras. Al pasar el cursor sobre un estado coloreado aparecen
 su nombre y la facturación en reales. En gris se muestran los estados sin
-datos para la selección.
+datos para la selección. El contorno de Brasil permanece visible al filtrar
+por un estado.
 
 Los límites se incluyen en `dashboard/data/brasil-uf.geojson` y proceden de la
 [API de malhas del IBGE](https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application%2Fvnd.geo%2Bjson&qualidade=minima&intrarregiao=UF).
 Los nombres y siglas se obtuvieron de la
 [API de localidades del IBGE](https://servicodados.ibge.gov.br/api/v1/localidades/estados).
+El contorno nacional se incluye en `dashboard/data/brasil-contorno.geojson` y
+procede de la [misma API del IBGE, sin divisiones internas](https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application%2Fvnd.geo%2Bjson&qualidade=minima).
 
 ## Tabla de datos
 

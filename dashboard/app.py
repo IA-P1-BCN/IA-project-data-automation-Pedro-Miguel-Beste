@@ -73,8 +73,23 @@ def format_brl(amount: float) -> str:
 
 
 def revenue_map(revenue_by_state: pd.Series) -> go.Figure:
-    boundaries_path = Path(__file__).with_name("data") / "brasil-uf.geojson"
-    boundaries = json.loads(boundaries_path.read_text(encoding="utf-8"))
+    map_data = Path(__file__).with_name("data")
+    boundaries = json.loads((map_data / "brasil-uf.geojson").read_text(encoding="utf-8"))
+    # La proyección esférica de Plotly usa el orden de vértices inverso al GeoJSON de IBGE.
+    for feature in boundaries["features"]:
+        geometry = feature["geometry"]
+        coordinates = geometry["coordinates"]
+        polygons = [coordinates] if geometry["type"] == "Polygon" else coordinates
+        for polygon in polygons:
+            for ring in polygon:
+                ring.reverse()
+    brazil = json.loads((map_data / "brasil-contorno.geojson").read_text(encoding="utf-8"))
+    outline_lon = []
+    outline_lat = []
+    for polygon in brazil["features"][0]["geometry"]["coordinates"]:
+        lon, lat = zip(*polygon[0], strict=True)
+        outline_lon.extend((*lon, None))
+        outline_lat.extend((*lat, None))
     names = {
         feature["properties"]["uf"]: feature["properties"]["nombre"]
         for feature in boundaries["features"]
@@ -89,7 +104,8 @@ def revenue_map(revenue_by_state: pd.Series) -> go.Figure:
         zmin=0,
         zmax=1,
         colorscale=[[0, "#CBD5E1"], [1, "#CBD5E1"]],
-        marker_line_color="#475569",
+        marker_line_color="#64748B",
+        marker_line_width=0.6,
         showscale=False,
         hoverinfo="skip",
     )
@@ -100,17 +116,35 @@ def revenue_map(revenue_by_state: pd.Series) -> go.Figure:
         z=revenue_by_state.tolist(),
         zmin=0,
         colorscale="Blues",
-        marker_line_color="#475569",
+        marker_line_color="#64748B",
+        marker_line_width=0.6,
         text=[names[state] for state in revenue_by_state.index],
         customdata=[format_brl(amount) for amount in revenue_by_state],
         hovertemplate="<b>%{text} (%{location})</b><br>%{customdata}<extra></extra>",
-        colorbar=dict(title="Facturación (R$)", tickprefix="R$ ", tickformat=",.0f"),
+        colorbar=dict(
+            title="Facturación (R$)",
+            orientation="h",
+            x=0.5,
+            y=-0.08,
+            len=0.42,
+            thickness=14,
+            tickprefix="R$ ",
+            tickformat=",.0f",
+        ),
+    )
+    figure.add_scattergeo(
+        lon=outline_lon,
+        lat=outline_lat,
+        mode="lines",
+        line=dict(color="#172B4D", width=2.5),
+        hoverinfo="skip",
+        showlegend=False,
     )
     figure.update_geos(fitbounds="geojson", visible=False, projection_type="mercator")
     figure.update_layout(
         separators=",.",
-        margin=dict(l=0, r=0, t=0, b=0),
-        height=440,
+        margin=dict(l=12, r=12, t=10, b=76),
+        height=560,
         hoverlabel=dict(bgcolor="#FFFFFF", font_color="#172B4D", font_size=15),
     )
     return figure
@@ -273,6 +307,15 @@ def render_etl_controls() -> None:
 
 def main() -> None:
     st.set_page_config(page_title="Olist", layout="wide")
+    st.html("""
+        <style>
+        [data-testid="stPlotlyChart"] {
+            border: 1px solid rgba(100, 116, 139, 0.16);
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(21, 55, 99, 0.08);
+        }
+        </style>
+    """)
     st.title("Olist")
     render_etl_controls()
     paths = [OUTPUT_DIR / f"{name}.csv" for name in DATASETS]
@@ -313,7 +356,15 @@ def main() -> None:
         st.info("Sin datos para los filtros seleccionados.")
     else:
         distribution = customers["pedidos"].value_counts().sort_index()
-        figure = go.Figure(go.Bar(x=distribution.index.tolist(), y=distribution.tolist()))
+        figure = go.Figure(
+            go.Bar(
+                x=distribution.index.tolist(),
+                y=distribution.tolist(),
+                marker_color="#55A7E0",
+                marker_line_color="#3A83B6",
+                marker_line_width=1,
+            )
+        )
         figure.update_layout(
             xaxis_type="category",
             xaxis_title="N.º de pedidos del cliente",
@@ -333,7 +384,13 @@ def main() -> None:
         st.info("Sin datos para los filtros seleccionados.")
     else:
         figure = go.Figure(
-            go.Bar(x=revenue_by_state.index.tolist(), y=revenue_by_state.tolist())
+            go.Bar(
+                x=revenue_by_state.index.tolist(),
+                y=revenue_by_state.tolist(),
+                marker_color="#153763",
+                marker_line_color="#102D51",
+                marker_line_width=1,
+            )
         )
         figure.update_layout(
             separators=",.",
@@ -396,8 +453,17 @@ def main() -> None:
     if top_sellers.empty:
         st.info("Sin datos para los filtros seleccionados.")
     else:
-        figure = go.Figure(go.Bar(x=top_sellers.index.tolist(), y=top_sellers.tolist()))
+        figure = go.Figure(
+            go.Bar(
+                x=top_sellers.index.tolist(),
+                y=top_sellers.tolist(),
+                marker_color="#416B9A",
+                marker_line_color="#355982",
+                marker_line_width=1,
+            )
+        )
         figure.update_layout(
+            separators=",.",
             xaxis_title="Vendedor",
             yaxis_title="Ingresos (R$)",
             yaxis_tickprefix="R$ ",
@@ -412,7 +478,13 @@ def main() -> None:
         st.info("Sin datos para los filtros seleccionados.")
     else:
         figure = go.Figure(
-            go.Bar(x=top_categories.index.tolist(), y=top_categories.tolist())
+            go.Bar(
+                x=top_categories.index.tolist(),
+                y=top_categories.tolist(),
+                marker_color="#A9D7F5",
+                marker_line_color="#649BC1",
+                marker_line_width=1,
+            )
         )
         figure.update_layout(
             xaxis_title="Categoría",
